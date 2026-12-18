@@ -58,17 +58,26 @@ One 1/2/3 scale for both environments and changes:
 
 ## Install
 
-Skills are plain folders with a `SKILL.md`. Link them into each agent's skills directory:
+With the [skills CLI](https://github.com/vercel-labs/skills), on any machine whose git can reach this repo:
+
+```sh
+npx skills add diantowa/tflow-skills -g      # all skills, globally, for the agents you pick
+npx skills update                            # later, to pull new versions
+```
+
+That copies the skills into `~/.agents/skills` and links them for each agent. Nothing else is needed: `/tflow-triage` never removes `tflow-*` or `towa-mode`, and `/tflow-swarm` writes its roster on first use. Scripts need Python 3 and only the standard library.
+
+To edit tflow itself, link the folders instead, so edits take effect without reinstalling:
 
 ```sh
 for s in skills/*/; do
   n=$(basename "$s")
-  ln -sfn "$PWD/$s" ~/.agents/skills/"$n"   # Codex and other Agent Skills agents
-  ln -sfn "$PWD/$s" ~/.claude/skills/"$n"   # Claude Code
+  ln -sfn "$PWD/$s" ~/.agents/skills/"$n"
+  ln -sfn "$PWD/$s" ~/.claude/skills/"$n"
 done
 ```
 
-Add the names to `~/.tflow/keep.txt` so `/tflow-triage` never removes them. Scripts need Python 3 and only the standard library.
+Then, in each project, say "pakai tflow" (or run `/tflow-setup`).
 
 ## Layout
 

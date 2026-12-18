@@ -68,7 +68,7 @@ def gather():
             "on_disk": name in agents or name in claude,
             "locked": name in lock,
             "real_claude_dir": claude.get(name, False),
-            "keep": name in keep,
+            "keep": name in keep or name.startswith("tflow-") or name == "towa-mode",  # the pack never prunes itself
             "uses": u["uses"],
             "projects": len(u["projects"]),
             "last": u["last"],
