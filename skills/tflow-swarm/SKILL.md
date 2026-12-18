@@ -22,18 +22,27 @@ The roster lives in `~/.tflow/agents.json` (per machine, not per project). Scrip
    | ticket of risk 2, or with any judgment left | strong |
    | ticket of risk 3 | never swarmed: the main session does it |
 
+   Pick the backend (`backend` in the roster, or per plan):
+
+   | Backend | When |
+   |---|---|
+   | `headless` | default; one non-interactive process per job, nothing to watch |
+   | `herdr` | the session runs inside a Herdr pane (`HERDR_ENV=1`) and the user wants to watch or step into workers. Each worker is a live agent in its own pane. A saved Herdr SSH machine (`machine`) can host the workers. |
+
    Workers = number of jobs, capped by `max_workers` in the roster. Say which job goes to which harness and model in one table, and get a yes before starting. Workers cost money.
 4. **Prepare.**
-   - Write jobs: one worktree each: `git worktree add ../<repo>-swarm-<id> -b swarm/<id>`.
-   - Read jobs on a harness whose read-only mode is not enforced: give them a worktree too, and throw it away afterwards.
+   - Write jobs: one worktree each. Headless: `git worktree add ../<repo>-swarm-<id> -b swarm/<id>`. Herdr: the script runs `herdr worktree create` itself.
+   - Read jobs on a harness whose read-only mode is not enforced: give them a worktree too, and throw it away afterwards. The herdr backend does this on its own.
    - One prompt file per job in `<notes>/swarm/<run>/<id>.md`: the ticket, the project's AGENTS.md rules that apply, the exact verify command, and "Report what you changed and the verify output. Do not commit." Workers see no conversation, so the prompt must stand alone.
-   - Write `plan.json` (format in the script's header).
-5. **Run.** `python3 scripts/swarm.py run <plan.json>`. Each job writes `<id>.out` and `<id>.json` (exit code, time, timeout).
+   - Write `plan.json` (format in the script's header). Prompt file paths must be absolute.
+5. **Run.** `python3 scripts/swarm.py run <plan.json>`. Each job writes `<id>.out` and `<id>.json` (headless: exit code, time, timeout; herdr: pane, agent name, final state).
+   - Herdr state `blocked` means the worker is waiting at an approval or a question. Read it with `herdr agent read <name>`, then ask the user. Never answer an approval on the user's behalf.
+   - A herdr timeout does not prove the prompt failed: read the pane before sending anything again.
 6. **Check.** A worker's report is a claim. For each job:
    - read the diff in its worktree, not only its report;
    - run the verify command yourself;
    - a failed or timed-out job is rerun once on a stronger model, or taken back into the main session.
-   Merge passing branches one at a time, running the tests after each merge. Remove the worktrees.
+   Merge passing branches one at a time, running the tests after each merge. Remove the worktrees. Herdr: close only the panes and worktree workspaces this run created (`herdr worktree remove --workspace <id>`, `herdr pane close <pane>`), never others.
 7. **Hand off.** Tick the tickets, mark first-time models `"verified": true` in the roster, and write the handoff as in `/tflow-work` step 8, with one line per job: worker, model, result.
 
 ## Rules
