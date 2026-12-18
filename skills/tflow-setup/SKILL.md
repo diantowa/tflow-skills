@@ -44,6 +44,7 @@ Ask only when the answer changes the outcome, can't be looked up, has no known p
    - From `~/.tflow/library.json`, pick only the skills this intent, stack and kind need. Propose them as one list, with the reason per skill.
    - Install the approved ones inside the project with `npx skills add <source> -s <name>`, without `-g`.
    - In private mode, add the install dirs (`.agents/`, `.claude/`) to `.git/info/exclude` first, unless the team's `.gitignore` already covers them.
+   - Stack rules count as skills here, for example a TypeScript best-practices skill for a TS repo. They are per project, never global.
    - Done when every proposed skill is installed or declined.
 
 7. **Write.**
@@ -57,7 +58,7 @@ Ask only when the answer changes the outcome, can't be looked up, has no known p
      - the environment table from step 4;
      - the installed skills, and when to reach each one;
      - a pointer to `CONTEXT.md` and `docs/`;
-     - a **Verify** section: the exact commands to build, test and run the app or drive the changed behavior, and where each runs (local, remote host or CI, from step 4). Take them from the repo's scripts, CI config and README; ask only for what those don't show. If nothing can verify the app yet, write that down as an open item;
+     - a **Verify** section: the exact commands to build, test and run the app or drive the changed behavior, and where each runs (local, remote host or CI, from step 4). Take them from the repo's scripts, CI config and README; ask only for what those don't show. If nothing drives the real app yet, write that down as an open item and offer `/tflow-verify` in the hand-off;
      - the claims rule, copied as written:
 
        > **Every claim has a source.** Tag what you state as checked (you ran or read it: name the command, file or commit), from the record (cite it), or inferred (say so, and what it rests on). Never present an inference as fact. When you don't know why something is the way it is, in the code or in what the user said, find the reason before you judge or change it: the record first (`/tflow-why`), then one short question. If no reason turns up, say so; don't invent one. Once the next step is clear, take it: don't re-argue settled decisions.

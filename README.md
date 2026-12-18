@@ -12,7 +12,9 @@ It composes existing skills (Matt Pocock's, pstack's ideas, super-board's ideas)
 |---|---|---|
 | `/tflow-setup` | user | Onboards one project: detects kind, stack, history and mode, asks only weighty questions, writes `AGENTS.md`, `CONTEXT.md` and the environment table. Handles brownfield repos and private mode. |
 | `/tflow-work` | user | Runs one task from intake to handoff. Sizes it first: **fits** one session → build now; **split** → session-sized tickets. Pre-flight, verify, cleanup pass, risk gate, handoff. |
-| `/tflow-how` | user | Explains how part of the codebase works, from the code, with a fixed brief and a read-only subagent. |
+| `/tflow-how` | user or agent | Explains how part of the codebase works, from the code, with a fixed brief and a read-only subagent. |
+| `/tflow-teach` | user or agent | Combines how and why into one plain explanation, at the person's pace. |
+| `/tflow-verify` | user | Generates a project-local `verify-<app>` skill that drives the real app and captures evidence, proven once end to end. |
 | `/tflow-why` | user or agent | Finds the reason behind code, a decision or a statement from the record (commits, PRs, notes), tagging record vs inferred. |
 | `/tflow-triage` | user | Audits globally installed skills by real usage and removes the unused ones, with a backup and restore commands. |
 
@@ -61,11 +63,13 @@ Add the names to `~/.tflow/keep.txt` so `/tflow-triage` never removes them. Scri
 ```
 skills/
   tflow-setup/   SKILL.md, brownfield.md, environments.md, private-mode.md, scripts/detect.py
-  tflow-work/    SKILL.md, sizing.md, cleanup.md
+  tflow-work/    SKILL.md, sizing.md, cleanup.md, attack.md
+  tflow-verify/  SKILL.md
   tflow-how/     SKILL.md
   tflow-why/     SKILL.md
+  tflow-teach/   SKILL.md
   tflow-triage/  SKILL.md, scripts/scan.py, scripts/triage.py
-research/        design notes and source studies (super-board, pstack, triage)
+research/        design notes and source studies (super-board, pstack map, triage)
 ```
 
 ## Status

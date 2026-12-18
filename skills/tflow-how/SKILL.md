@@ -1,7 +1,6 @@
 ---
 name: tflow-how
-description: Explain how a part of the codebase works, from the code, in a consistent shape. Use for "how does X work", walkthroughs before a change, and "where should this live" questions. For "why is it like this", use tflow-why.
-disable-model-invocation: true
+description: Explain how a part of this codebase works, from the code, in a consistent shape. Use when the user asks how a feature, module, flow or subsystem of the project works ("how does X work", "gimana X bekerja", "jelasin alur X"), wants a walkthrough before a change, or asks where something should live. Not for general programming questions. For "why is it like this", use tflow-why.
 ---
 
 # tflow-how

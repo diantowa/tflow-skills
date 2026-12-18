@@ -40,14 +40,14 @@ Same question gate and candor as `/tflow-setup`: ask only weighty questions, dec
 6. **Build and verify.**
    - Make the smallest change that meets "done when". Follow the house style in `AGENTS.md`.
    - If the repo has tests, write or extend a test first (`tdd` if installed).
-   - Verify with the Verify section of `AGENTS.md`: its commands, where it says they run (local, remote host or CI). Check the real behavior the task changes, not only that it compiles. Keep the evidence: command and result. If `AGENTS.md` has no way to verify this, say so plainly; never report done without evidence.
+   - Verify with the Verify section of `AGENTS.md`: its commands, where it says they run (local, remote host or CI). Check the real behavior the task changes, not only that it compiles. Keep the evidence: command and result. If `AGENTS.md` has no way to verify this, say so plainly and suggest `/tflow-verify`; never report done without evidence.
    - If the change turns out bigger than sized, stop. Re-size it, and split the rest into tickets.
    - Run the cleanup pass from [cleanup.md](cleanup.md) on your diff.
 
 7. **Gate.** Act on the change risk tier:
    - **1:** commit, if the project lets the agent commit.
    - **2:** show a short diff summary and the evidence, then commit.
-   - **3:** stop before commit, push or merge. Show the diff summary, evidence and why it is tier 3. Wait for an explicit yes.
+   - **3:** run the attack pass from [attack.md](attack.md) first. Then stop before commit, push or merge. Show the diff summary, evidence, attack findings and why it is tier 3. Wait for an explicit yes.
 
 8. **Handoff.** Always write `<notes>/handoff/<YYYY-MM-DD>-<slug>.md`:
    - **Done:** what changed, with evidence;
@@ -65,5 +65,6 @@ Each applies only when its trigger fits.
 - **Find the reason first.** About to change, remove or argue with something (code, a rule, a user's statement) whose reason you don't know: run `/tflow-why` before you judge it.
 - **Don't block on reversible work.** Tempted to ask "should I do X?" when X is easy to undo: do it, show it, let the user correct it. Ask only before what is hard to undo.
 - **Prove it works.** Before saying done: evidence from the real artifact, not "it compiles" or "it should".
+- **Explain the number.** Before you report or act on a number you measured (speed, size, error rate): name what limits it, count errors, run it more than once, and check it measured the work you think it did.
 
 The session budget rule applies at every step: near 200k, open no new topic; at 300k, jump to step 8 even if unfinished.
