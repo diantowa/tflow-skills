@@ -10,14 +10,16 @@ It composes existing skills (Matt Pocock's, pstack's ideas, super-board's ideas)
 
 | Skill | Invoked by | What it does |
 |---|---|---|
-| `/tflow-setup` | user | Onboards one project: detects kind, stack, history and mode, asks only weighty questions, writes `AGENTS.md`, `CONTEXT.md` and the environment table. Handles brownfield repos and private mode. |
-| `/tflow-work` | user | Runs one task from intake to handoff. Sizes it first: **fits** one session → build now; **split** → session-sized tickets. Pre-flight, verify, cleanup pass, risk gate, handoff. |
-| `/tflow-how` | user or agent | Explains how part of the codebase works, from the code, with a fixed brief and a read-only subagent. |
-| `/tflow-teach` | user or agent | Combines how and why into one plain explanation, at the person's pace. |
-| `/tflow-verify` | user | Generates a project-local `verify-<app>` skill that drives the real app and captures evidence, proven once end to end. |
-| `/tflow-why` | user or agent | Finds the reason behind code, a decision or a statement from the record (commits, PRs, notes), tagging record vs inferred. |
-| `/tflow-swarm` | user | Runs independent tickets or read-only sweeps in parallel on other harnesses (claude, codex, agy, pi, opencode, cursor-agent) from a machine roster with cheap and strong model tiers, each in its own worktree, then re-checks every result. |
+| `/tflow-setup` | user or conversation | Onboards one project: detects kind, stack, history and mode, asks only weighty questions, writes `AGENTS.md`, `CONTEXT.md` and the environment table. Handles brownfield repos and private mode. |
+| `/tflow-work` | user or conversation | Runs one task from intake to handoff. Sizes it first: **fits** one session → build now; **split** → session-sized tickets. Pre-flight, verify, cleanup pass, risk gate, handoff. |
+| `/tflow-how` | user or conversation | Explains how part of the codebase works, from the code, with a fixed brief and a read-only subagent. |
+| `/tflow-teach` | user or conversation | Combines how and why into one plain explanation, at the person's pace. |
+| `/tflow-verify` | user or conversation | Generates a project-local `verify-<app>` skill that drives the real app and captures evidence, proven once end to end. |
+| `/tflow-why` | user or conversation | Finds the reason behind code, a decision or a statement from the record (commits, PRs, notes), tagging record vs inferred. |
+| `/tflow-swarm` | user, or offered from conversation | Runs independent tickets or read-only sweeps in parallel on other harnesses (claude, codex, agy, pi, opencode, cursor-agent) from a machine roster with cheap and strong model tiers, each in its own worktree, then re-checks every result. |
 | `/tflow-triage` | user | Audits globally installed skills by real usage and removes the unused ones, with a backup and restore commands. |
+
+You don't need the slash commands. `/tflow-setup` writes a router ("How we work") into the project's `AGENTS.md`, so the agent picks the skill from what you say, the way pstack's `poteto-mode` does. Only `/tflow-triage` stays slash-only. Full picture: [docs/how-it-works.md](docs/how-it-works.md).
 
 Typical flow:
 
@@ -40,6 +42,7 @@ Model tiers live in `~/.tflow/agents.json`, written by `python3 skills/tflow-swa
 - **Every claim has a source.** Tagged as checked, record or inferred. Unknown reason → find it (`/tflow-why`), then ask; never invent one.
 - **Code is the truth; comments are claims.** Follow and run the code path before trusting a comment, docstring, name or doc.
 - **Session budget.** Aim for 200k tokens, never pass 300k. Past 200k, open no new topic; hand off and start fresh.
+- **How we work.** The router: which skill to use for what is happening in the conversation.
 - **Verify.** Exact commands to build, test and run the app, and where they run (local, remote host, CI).
 
 ## Risk tiers
@@ -78,6 +81,7 @@ skills/
   tflow-teach/   SKILL.md
   tflow-swarm/   SKILL.md, scripts/swarm.py
   tflow-triage/  SKILL.md, scripts/scan.py, scripts/triage.py
+docs/            how-it-works.md
 research/        design notes and source studies (super-board, pstack map, triage)
 ```
 

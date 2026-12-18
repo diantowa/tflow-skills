@@ -1,7 +1,6 @@
 ---
 name: tflow-work
-description: Do one piece of work in a set-up project. Sizes the task against one session first; work that fits is built now, work that doesn't is split into session-sized tickets.
-disable-model-invocation: true
+description: Do one piece of work in a set-up project. Sizes the task against one session first; work that fits is built now, work that doesn't is split into session-sized tickets. Use when the user asks for a feature, fix or refactor ("tolong…", "bikin…", "benerin…"), or picks up a ticket or handoff. Not for questions, and not for tiny obvious edits.
 ---
 
 # tflow-work

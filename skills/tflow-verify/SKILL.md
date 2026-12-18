@@ -1,7 +1,6 @@
 ---
 name: tflow-verify
 description: Build a project-local verify skill that drives the real app the way a user does and captures evidence. Use when a project has no scripted way to prove behavior, or when /tflow-setup or /tflow-work reports "no way to verify".
-disable-model-invocation: true
 ---
 
 # tflow-verify
