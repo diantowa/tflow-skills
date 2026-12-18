@@ -56,7 +56,7 @@ Ask only when the answer changes the outcome, can't be looked up, has no known p
      - house style (brownfield);
      - the environment table from step 4;
      - the installed per-project skills, and when to reach each one;
-     - the marker `<!-- tflow: 2 -->` as the first line, so `towa-mode` can tell which setup version wrote the file;
+     - the marker `<!-- tflow: 3 -->` as the first line, so `towa-mode` can tell which setup version wrote the file;
      - the **How we work** section, copied as written. The router itself lives in `towa-mode`, so changes to it reach every project without editing their files:
 
        > ## How we work
@@ -73,9 +73,9 @@ Ask only when the answer changes the outcome, can't be looked up, has no known p
 
        > **Code is the truth; comments are claims.** When reading or debugging, follow the code path and run it before you trust a comment, docstring, name or doc. If a comment and the code disagree, the code wins: say so, and fix or delete that comment only if it is inside your change. Never add a comment that narrates what the code does.
 
-     - the session budget rule, copied as written:
+     - the context budget rule, copied as written:
 
-       > **Session budget: aim for 200k tokens, never pass 300k.** Work on one task per session. Near 200k, start no new topic: finish only the topic still open, then write a handoff: what is done, what is next, and the open decisions, saved to `docs/` (or the companion). Offer to start the fresh session from it yourself (`tflow-work` step 8); if you can't, tell the user how. Past 200k, write the handoff as soon as that open topic closes. At 300k, write it even if the topic is unfinished, and mark where it stopped. You cannot count tokens exactly: treat a compaction, or re-reading files you already read, as a sign you are past 200k.
+       > **Context budget: aim for 200k tokens, never pass 300k. Managing it is the agent's job, not the user's.** Keep the state in files: before the context nears 200k, write or refresh the handoff (done, next, open decisions) in `docs/` (or the companion), so a compaction or a fresh context loses nothing. Then keep working, first option the harness has: (1) subagents or background agents: coordinate, and run each next ticket in a fresh one with the ticket and the handoff, then check its evidence and gate it here (`tflow-work` step 8); (2) compaction: let the harness compact, or ask the user for `/compact` in one line when you can't trigger it, then continue from the handoff; (3) neither: offer a fresh session with the exact prompt. At 300k, hand off at once and mark where work stopped. You cannot count tokens exactly: treat a compaction, or re-reading files you already read, as a sign you are past 200k.
 
      Keep it short. It loads on every turn.
 

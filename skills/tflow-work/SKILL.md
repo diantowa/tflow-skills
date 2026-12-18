@@ -1,11 +1,11 @@
 ---
 name: tflow-work
-description: Do one piece of work in a set-up project. Sizes the task against one session first; work that fits is built now, work that doesn't is split into session-sized tickets. Use when the user asks for a feature, fix or refactor ("tolong…", "bikin…", "benerin…"), or picks up a ticket or handoff. Not for questions, and not for tiny obvious edits.
+description: Do one piece of work in a set-up project. Sizes the task against one context first; work that fits is built now, work that doesn't is split into tickets that each fit one fresh context, built one after another. Use when the user asks for a feature, fix or refactor ("tolong…", "bikin…", "benerin…"), or picks up a ticket or handoff. Not for questions, and not for tiny obvious edits.
 ---
 
 # tflow-work
 
-Runs one task from intake to handoff. The first decision is the size: does the task fit in **one session** (about 200k tokens, see the session budget rule in `AGENTS.md`)? That one decision sets how heavy the rest is.
+Runs one task from intake to handoff. The first decision is the size: does the task fit in **one context** (about 200k tokens, see the context budget rule in `AGENTS.md`)? That one decision sets how heavy the rest is.
 
 Paths are relative to this skill's folder. `<notes>` means `docs/` in open mode and the companion repo in private mode (`AGENTS.md` says which).
 
@@ -26,7 +26,7 @@ Same question gate and candor as `/tflow-setup`: ask only weighty questions, dec
 
 4. **Branch on size.**
    - **fits:** go to step 5.
-   - **split:** write `<notes>/work/<slug>.md`: a short spec, then tickets in the format from [sizing.md](sizing.md). Every ticket must size as fits for the tier that will build it. Show it, get a yes, then go to step 8. The tickets are built in later sessions, one per session. If two or more tickets have no blockers between them, offer `/tflow-swarm` to build them in parallel.
+   - **split:** write `<notes>/work/<slug>.md`: a short spec, then tickets in the format from [sizing.md](sizing.md). Every ticket must size as fits for the tier that will build it. Show it, get a yes, write the handoff, then build the tickets in order as step 8 says, one fresh context per ticket. If two or more tickets have no blockers between them, offer `/tflow-swarm` to build them in parallel.
 
 5. **Pre-flight.** Before touching code, check:
    - already done or already in progress (branch, open PR, ticket status);
@@ -56,13 +56,12 @@ Same question gate and candor as `/tflow-setup`: ask only weighty questions, dec
 
    Tick the ticket in `<notes>/work/` if there is one.
 
-   Then offer to start the next item yourself, as one question. Offer only what this harness can do, recommended first:
-   - **New session:** open a fresh session or thread on the next item with the prompt `Use tflow-work and continue from <handoff path>`, through the harness's own way to start one (a new thread, a background agent, a CLI run). The user can watch it and talk to it there.
-   - **Background:** run it as a one-job `/tflow-swarm` in its own worktree, and check its work when it ends. Never for a risk-3 ticket.
-   - **Parallel:** when the next items are independent tickets, offer `/tflow-swarm` for all of them.
-   - **Later:** stop here; the handoff is enough for whoever picks it up.
+   Then **continue** when the next item is a ticket of a plan the user already said yes to. Don't ask again and don't send the user to a new session; follow the context budget rule in `AGENTS.md`:
+   - **Subagents available** (recommended): this session coordinates. Give each ticket to a fresh subagent with the ticket, the handoff and this skill, steps 5–6 only. When it ends, check its evidence yourself, run step 7 here, update the handoff, and start the next ticket.
+   - **No subagents:** build the next ticket here. Near 200k, refresh the handoff and let the harness compact (or ask for `/compact` in one line), then carry on from the handoff.
+   - **Independent tickets:** may run in parallel through `/tflow-swarm`, after one yes, because workers cost money.
 
-   A fresh session keeps the budget rule: the next item never runs in this one. If the harness cannot start another session, say so in one line and give the exact prompt to paste. Close with "Yang gue putuskan sendiri".
+   Stop and ask only at: a risk-3 gate, a decision nobody has made, a failure you can't fix in two tries, or the end of the plan. At the end, or with no plan, offer the next item in one question. Close with "Yang gue putuskan sendiri".
 
 ## Principles
 
@@ -75,4 +74,4 @@ Each applies only when its trigger fits.
 - **Prove it works.** Before saying done: evidence from the real artifact, not "it compiles" or "it should".
 - **Explain the number.** Before you report or act on a number you measured (speed, size, error rate): name what limits it, count errors, run it more than once, and check it measured the work you think it did.
 
-The session budget rule applies at every step: near 200k, open no new topic; at 300k, jump to step 8 even if unfinished.
+The context budget rule applies at every step: near 200k, refresh the handoff before opening a new topic; at 300k, jump to step 8 even if unfinished.

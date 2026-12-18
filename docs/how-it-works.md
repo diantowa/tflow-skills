@@ -2,7 +2,7 @@
 
 ## The idea
 
-Keep the agent focused. Few skills are loaded globally, each project is set up once, each session does one task, and every claim has a source.
+Keep the agent focused. Few skills are loaded globally, each project is set up once, each ticket gets a fresh context the agent manages itself, and every claim has a source.
 
 ## Three parts
 
@@ -28,13 +28,13 @@ In a repo with no `AGENTS.md` from tflow, `towa-mode` (or `tflow-setup`'s own de
    └─ tflow-work
         1 load      AGENTS.md, CONTEXT.md, newest handoff
         2 intake    one sentence + "done when"; bugs are reproduced first
-        3 size      fits one session, or split (limits depend on the model's tier)
+        3 size      fits one context, or split (limits depend on the model's tier)
         4 split  →  <notes>/work/<slug>.md: PRD → spec → tickets, then a yes
                     └─ independent tickets? offer tflow-swarm
         5 pre-flight  already done? environment tier, blast radius, change risk tier
         6 build     smallest change, test first, verify against the real app, cleanup pass
         7 gate      tier 1 commit · tier 2 show diff + evidence · tier 3 attack pass, then explicit yes
-        8 handoff   <notes>/handoff/<date>-<slug>.md: Done / Next / Open → fresh session
+        8 handoff   <notes>/handoff/<date>-<slug>.md: Done / Next / Open → next ticket in a fresh subagent, or after a compact
 ```
 
 Along the way, `towa-mode` routes every message. The model answers a few yes/no judgments about it (asks for a change? asks how or why? reports a bug? an open design choice? only says "lanjut"?) and a table in `towa-mode` picks the skill, so you never need to name one. Some examples:

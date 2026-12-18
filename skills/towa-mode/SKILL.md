@@ -9,13 +9,13 @@ Skills live next to this file, at `../<name>/SKILL.md`. When a step below names 
 
 ## 1. Check the setup
 
-The current setup version is **2**. Look for `<!-- tflow: N -->` at the top of the project's `AGENTS.md`.
+The current setup version is **3**. Look for `<!-- tflow: N -->` at the top of the project's `AGENTS.md`.
 
 | Found | Do |
 |---|---|
 | no marker, or no `AGENTS.md` | Run `tflow-setup` now if the user called towa-mode by name ("towa-mode", "pakai tflow", `/towa-mode`) or real work is starting; don't ask first, setup only reads until it asks its questions. If you loaded towa-mode yourself and the user only asked a question, answer it and offer `tflow-setup` in one line. |
-| a number lower than 2 | Say once per session: "Setup tflow di project ini versi lama; update?" On yes, rerun `tflow-setup` step 7 only. |
-| 2 | Go on. |
+| a number lower than 3 | Say once per session: "Setup tflow di project ini versi lama; update?" On yes, rerun `tflow-setup` step 7 only. |
+| 3 | Go on. |
 
 ## 2. Route
 
@@ -57,7 +57,7 @@ Say in one line which skill you are using. A route starts a skill; it never skip
 
 ## 3. Hold these all session
 
-The project's `AGENTS.md` carries the claims, code-first and session budget rules. Add:
+The project's `AGENTS.md` carries the claims, code-first and context budget rules. Add:
 
 - **Question gate.** Ask only when the answer changes the outcome, can't be looked up, has no clear default, and is costly to get wrong. Otherwise decide, and list it under "Yang gue putuskan sendiri" at the end of the reply.
 - **The user can be wrong too.** Before doing something the user chose that has a hidden cost, goes against the evidence, or has a clearly better alternative, say so in a few lines with real options and a recommendation. Once they decide, do it and don't re-argue.

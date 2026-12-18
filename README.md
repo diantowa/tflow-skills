@@ -25,7 +25,7 @@ You don't need the slash commands. `/tflow-setup` writes a one-line pointer to `
 Typical flow:
 
 ```
-/tflow-setup  →  /tflow-work  →  handoff  →  fresh session  →  /tflow-work  → …
+/tflow-setup  →  /tflow-work  →  ticket → handoff → next ticket (fresh subagent, or after compact) → …
                      ↑ /tflow-how, /tflow-why when a question comes up
                      ↓ split with independent tickets → /tflow-swarm
 ```
@@ -42,7 +42,7 @@ Model tiers live in `~/.tflow/agents.json`, written by `python3 skills/tflow-swa
 
 - **Every claim has a source.** Tagged as checked, record or inferred. Unknown reason → find it (`/tflow-why`), then ask; never invent one.
 - **Code is the truth; comments are claims.** Follow and run the code path before trusting a comment, docstring, name or doc.
-- **Session budget.** Aim for 200k tokens, never pass 300k. Past 200k, open no new topic; hand off and start fresh.
+- **Context budget.** Aim for 200k tokens, never pass 300k, and it is the agent's job: state lives in the handoff file, each ticket gets a fresh subagent where the harness has them, otherwise work goes on after a compaction. A new session is the last resort.
 - **How we work.** A `<!-- tflow: N -->` marker and a pointer to `towa-mode`, the router.
 - **Verify.** Exact commands to build, test and run the app, and where they run (local, remote host, CI).
 

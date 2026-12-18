@@ -4,12 +4,12 @@
 
 Pick **split** if any of these is true. Otherwise pick **fits**.
 
-| Signal | Why it breaks one session |
+| Signal | Why it breaks one context |
 |---|---|
 | More than one concern (for example a schema change, an API and a UI) | Each concern pulls its own files into context |
 | Changes more than the file or line limit for the model's tier (below) | Reading and verifying that much fills the budget |
 | An open design choice remains after intake | Deciding mid-build wastes context on dead paths |
-| The path is unknown: you cannot name the files to change yet | Exploring is a session of its own |
+| The path is unknown: you cannot name the files to change yet | Exploring needs a context of its own |
 | Needs a migration plus the code that uses it | Two deploy steps, two risk gates |
 
 ### Limits by model tier
