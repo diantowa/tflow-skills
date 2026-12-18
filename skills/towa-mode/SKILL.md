@@ -9,13 +9,13 @@ Skills live next to this file, at `../<name>/SKILL.md`. When a step below names 
 
 ## 1. Check the setup
 
-The current setup version is **1**. Look for `<!-- tflow: N -->` at the top of the project's `AGENTS.md`.
+The current setup version is **2**. Look for `<!-- tflow: N -->` at the top of the project's `AGENTS.md`.
 
 | Found | Do |
 |---|---|
 | no marker, or no `AGENTS.md` | Run `tflow-setup` now if the user called towa-mode by name ("towa-mode", "pakai tflow", `/towa-mode`) or real work is starting; don't ask first, setup only reads until it asks its questions. If you loaded towa-mode yourself and the user only asked a question, answer it and offer `tflow-setup` in one line. |
-| a number lower than 1 | Say once per session: "Setup tflow di project ini versi lama; update?" On yes, rerun `tflow-setup` step 7 only. |
-| 1 | Go on. |
+| a number lower than 2 | Say once per session: "Setup tflow di project ini versi lama; update?" On yes, rerun `tflow-setup` step 7 only. |
+| 2 | Go on. |
 
 ## 2. Route
 

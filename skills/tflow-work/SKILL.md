@@ -53,7 +53,15 @@ Same question gate and candor as `/tflow-setup`: ask only weighty questions, dec
    - **Next:** the next ticket or step, as one line `/tflow-work` can pick up;
    - **Open:** decisions still open, and where work stopped if it is unfinished.
 
-   Tick the ticket in `<notes>/work/` if there is one. Then tell the user to start a fresh session for the next item. Close with "Yang gue putuskan sendiri".
+   Tick the ticket in `<notes>/work/` if there is one.
+
+   Then offer to start the next item yourself, as one question. Offer only what this harness can do, recommended first:
+   - **New session:** open a fresh session or thread on the next item with the prompt `Use tflow-work and continue from <handoff path>`, through the harness's own way to start one (a new thread, a background agent, a CLI run). The user can watch it and talk to it there.
+   - **Background:** run it as a one-job `/tflow-swarm` in its own worktree, and check its work when it ends. Never for a risk-3 ticket.
+   - **Parallel:** when the next items are independent tickets, offer `/tflow-swarm` for all of them.
+   - **Later:** stop here; the handoff is enough for whoever picks it up.
+
+   A fresh session keeps the budget rule: the next item never runs in this one. If the harness cannot start another session, say so in one line and give the exact prompt to paste. Close with "Yang gue putuskan sendiri".
 
 ## Principles
 

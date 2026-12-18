@@ -56,7 +56,7 @@ Ask only when the answer changes the outcome, can't be looked up, has no known p
      - house style (brownfield);
      - the environment table from step 4;
      - the installed per-project skills, and when to reach each one;
-     - the marker `<!-- tflow: 1 -->` as the first line, so `towa-mode` can tell which setup version wrote the file;
+     - the marker `<!-- tflow: 2 -->` as the first line, so `towa-mode` can tell which setup version wrote the file;
      - the **How we work** section, copied as written. The router itself lives in `towa-mode`, so changes to it reach every project without editing their files:
 
        > ## How we work
@@ -75,7 +75,7 @@ Ask only when the answer changes the outcome, can't be looked up, has no known p
 
      - the session budget rule, copied as written:
 
-       > **Session budget: aim for 200k tokens, never pass 300k.** Work on one task per session. Near 200k, start no new topic: finish only the topic still open, then write a handoff: what is done, what is next, and the open decisions, saved to `docs/` (or the companion). Tell the user to start a fresh session from it. Past 200k, write the handoff as soon as that open topic closes. At 300k, write it even if the topic is unfinished, and mark where it stopped. You cannot count tokens exactly: treat a compaction, or re-reading files you already read, as a sign you are past 200k.
+       > **Session budget: aim for 200k tokens, never pass 300k.** Work on one task per session. Near 200k, start no new topic: finish only the topic still open, then write a handoff: what is done, what is next, and the open decisions, saved to `docs/` (or the companion). Offer to start the fresh session from it yourself (`tflow-work` step 8); if you can't, tell the user how. Past 200k, write the handoff as soon as that open topic closes. At 300k, write it even if the topic is unfinished, and mark where it stopped. You cannot count tokens exactly: treat a compaction, or re-reading files you already read, as a sign you are past 200k.
 
      Keep it short. It loads on every turn.
 
