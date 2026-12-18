@@ -11,7 +11,11 @@ The roster lives in `~/.tflow/agents.json` (per machine, not per project). Scrip
 
 ## Steps
 
-1. **Roster.** Run `python3 scripts/swarm.py list`. If the roster is missing, run `detect`. If no model has a tier, ask the user once which models they want for `cheap` and `strong` work, and write them into the roster. A model the user named but no one has run yet stays `"verified": false` until its first job succeeds.
+1. **Roster and harness.** Run `python3 scripts/swarm.py detect` (it merges, never overwrites), then `list`.
+   - Ask one question: which harness runs the workers? Options are the installed harnesses only (`+` in the list), recommended first: one that has run a job here before (`verified` model), else the one this session runs on. Several may be picked.
+   - Don't ask for models in that question. For each picked harness, run `swarm.py models <agent>` to see what it offers **today**. Claude and codex have no list command: use the aliases or ids from their own `--help` or docs, and say so.
+   - Pick the model per job yourself from that live list (step 3 says which tier each job needs) and state the pick with its reason. Ask only when two picks differ a lot in cost and you can't tell which the user prefers.
+   - Write each model you use into the roster's `models` with its tier and `"verified": false`; step 7 flips it after a clean job. The roster is a record of what worked here, not a fixed menu: the next run still reads the live list.
 2. **Pick jobs.** Take tickets from `<notes>/work/<slug>.md`. Only tickets with `Blocked by: none` among themselves run together, and no two of them may touch the same file. Read-only sweeps (find all callers, audit a folder, summarize modules) are always safe to run in parallel.
 3. **Match worker to job.**
 

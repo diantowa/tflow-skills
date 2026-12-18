@@ -3,6 +3,7 @@
 
   swarm.py detect             find installed harnesses, merge into ~/.tflow/agents.json
   swarm.py list               show the roster
+  swarm.py models AGENT       list the models that harness offers right now
   swarm.py run PLAN.json      run the jobs in PLAN, at most max_workers at once
 
 A plan is {"out": DIR, "backend": "headless"|"herdr" (optional),
@@ -59,6 +60,11 @@ HERDR = {
 }
 
 # Models the user named; tiers are theirs to confirm.
+# Commands that print a harness's current models. Harnesses without one
+# (claude, codex) take the aliases or ids their docs give.
+MODEL_LIST = {"agy": ["agy", "models"], "opencode": ["opencode", "models"],
+              "pi": ["pi", "--list-models"], "cursor-agent": ["cursor-agent", "models"]}
+
 SEED_MODELS = {"agy": [{"id": "gemini-4-hydrogen-medium", "tier": "cheap", "verified": False}],
                "codex": [{"id": "luna", "tier": "cheap", "verified": False}]}
 
@@ -90,6 +96,7 @@ def detect():
             a.setdefault(k, v)  # never overwrite the user's edits
         a.setdefault("herdr", HERDR[name])
         a.setdefault("models", SEED_MODELS.get(name, []))
+        a.setdefault("list_models", MODEL_LIST.get(name, []))
     save(r)
     show(r)
 
@@ -105,6 +112,20 @@ def show(r=None):
                            for m in a.get("models", [])) or "-"
         print(f"{'+' if a.get('installed') else '-'} {name:13} read-only:"
               f"{'yes' if a.get('read_enforced') else 'NO '}  models: {models}")
+
+
+def models(agent):
+    a = load()["agents"].get(agent)
+    if not a:
+        sys.exit(f"{agent} is not in the roster; run detect")
+    cmd = a.get("list_models") or []
+    if not cmd:
+        sys.exit(f"{agent} has no command that lists models; use the ids or aliases its docs give")
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        sys.exit(f"{' '.join(cmd)} failed: {e}")
+    print(p.stdout or p.stderr)
 
 
 def argv(agent, mode, model, prompt):
@@ -252,6 +273,8 @@ if __name__ == "__main__":
         detect()
     elif cmd == "list":
         show()
+    elif cmd == "models" and len(sys.argv) == 3:
+        models(sys.argv[2])
     elif cmd == "run" and len(sys.argv) == 3:
         run(sys.argv[2])
     else:
