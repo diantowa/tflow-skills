@@ -16,7 +16,7 @@ Source: `cursor/plugins` repo, `pstack/skills/*/SKILL.md` and `pstack/skills/pot
 | blast-radius | `/tflow-work` pre-flight | Taken as a step: list every caller of what changes; raises the risk tier. |
 | interrogate | `tflow-work/attack.md` | Taken, cut to one reviewer, tier 3 only. Kept the core: a finding needs a run. |
 | benchmark-checklist | principle "Explain the number" | Taken as a one-line principle; a full checklist only if perf work becomes common. |
-| arena | — | Not taken: N parallel candidates cost N sessions and break one-task-per-session. |
-| swarm | — | Not taken: parallel fan-out conflicts with the session budget. Revisit for large read-only sweeps. |
+| arena | — | Not taken yet: N candidates for one task. Possible later through the `/tflow-swarm` roster (same ticket to N workers, main session picks). |
+| swarm | /tflow-swarm | Taken. Workers are separate sessions on any installed harness, so they do not spend the main session's budget. Adds a machine roster (`~/.tflow/agents.json`) with model tiers, so cheap models take read-only sweeps and fully specified risk-1 tickets. |
 | thermo-nuclear-code-quality-review | — | Not taken: Claude-port extra, not in the Cursor pstack; overlaps cleanup + attack. |
 | poteto-mode (router) | `/tflow-work` | The pattern taken: route by playbook, principles fire only on their trigger. |

@@ -27,7 +27,7 @@ Same question gate and candor as `/tflow-setup`: ask only weighty questions, dec
 
 4. **Branch on size.**
    - **fits:** go to step 5.
-   - **split:** write `<notes>/work/<slug>.md`: a short spec, then tickets in the format from [sizing.md](sizing.md). Every ticket must size as fits. Show it, get a yes, then go to step 8. The tickets are built in later sessions, one per session.
+   - **split:** write `<notes>/work/<slug>.md`: a short spec, then tickets in the format from [sizing.md](sizing.md). Every ticket must size as fits for the tier that will build it. Show it, get a yes, then go to step 8. The tickets are built in later sessions, one per session. If two or more tickets have no blockers between them, offer `/tflow-swarm` to build them in parallel.
 
 5. **Pre-flight.** Before touching code, check:
    - already done or already in progress (branch, open PR, ticket status);

@@ -1,0 +1,45 @@
+---
+name: tflow-swarm
+description: Run independent tickets or read-only sweeps in parallel on other agent harnesses (claude, codex, agy, pi, opencode, cursor-agent…) and models from the machine roster, then check their work. Use when a split plan has tickets with no blockers between them, or a large read-only sweep, and the user wants it faster or cheaper.
+disable-model-invocation: true
+---
+
+# tflow-swarm
+
+Fan work out to separate agent sessions, one per ticket, each in its own worktree. Each worker has its own context, so the main session's budget pays only for the plan and the check.
+
+The roster lives in `~/.tflow/agents.json` (per machine, not per project). Script: `scripts/swarm.py` (Python 3, standard library).
+
+## Steps
+
+1. **Roster.** Run `python3 scripts/swarm.py list`. If the roster is missing, run `detect`. If no model has a tier, ask the user once which models they want for `cheap` and `strong` work, and write them into the roster. A model the user named but no one has run yet stays `"verified": false` until its first job succeeds.
+2. **Pick jobs.** Take tickets from `<notes>/work/<slug>.md`. Only tickets with `Blocked by: none` among themselves run together, and no two of them may touch the same file. Read-only sweeps (find all callers, audit a folder, summarize modules) are always safe to run in parallel.
+3. **Match worker to job.**
+
+   | Job | Worker |
+   |---|---|
+   | read-only sweep | cheap; prefer a harness whose read-only mode is enforced |
+   | ticket of risk 1 written for a cheap tier (explicit steps, see [sizing.md](../tflow-work/sizing.md)) | cheap |
+   | ticket of risk 2, or with any judgment left | strong |
+   | ticket of risk 3 | never swarmed: the main session does it |
+
+   Workers = number of jobs, capped by `max_workers` in the roster. Say which job goes to which harness and model in one table, and get a yes before starting. Workers cost money.
+4. **Prepare.**
+   - Write jobs: one worktree each: `git worktree add ../<repo>-swarm-<id> -b swarm/<id>`.
+   - Read jobs on a harness whose read-only mode is not enforced: give them a worktree too, and throw it away afterwards.
+   - One prompt file per job in `<notes>/swarm/<run>/<id>.md`: the ticket, the project's AGENTS.md rules that apply, the exact verify command, and "Report what you changed and the verify output. Do not commit." Workers see no conversation, so the prompt must stand alone.
+   - Write `plan.json` (format in the script's header).
+5. **Run.** `python3 scripts/swarm.py run <plan.json>`. Each job writes `<id>.out` and `<id>.json` (exit code, time, timeout).
+6. **Check.** A worker's report is a claim. For each job:
+   - read the diff in its worktree, not only its report;
+   - run the verify command yourself;
+   - a failed or timed-out job is rerun once on a stronger model, or taken back into the main session.
+   Merge passing branches one at a time, running the tests after each merge. Remove the worktrees.
+7. **Hand off.** Tick the tickets, mark first-time models `"verified": true` in the roster, and write the handoff as in `/tflow-work` step 8, with one line per job: worker, model, result.
+
+## Rules
+
+- Never pass secrets or connection strings in prompts. Workers use their own logins.
+- Never run a worker against prod, or with access to it.
+- Read-only workers on a harness without enforced read-only still go in a throwaway worktree.
+- A swarm never replaces the gate: tier 2 diffs still get shown, and tier 3 is never swarmed.

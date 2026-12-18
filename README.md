@@ -16,6 +16,7 @@ It composes existing skills (Matt Pocock's, pstack's ideas, super-board's ideas)
 | `/tflow-teach` | user or agent | Combines how and why into one plain explanation, at the person's pace. |
 | `/tflow-verify` | user | Generates a project-local `verify-<app>` skill that drives the real app and captures evidence, proven once end to end. |
 | `/tflow-why` | user or agent | Finds the reason behind code, a decision or a statement from the record (commits, PRs, notes), tagging record vs inferred. |
+| `/tflow-swarm` | user | Runs independent tickets or read-only sweeps in parallel on other harnesses (claude, codex, agy, pi, opencode, cursor-agent) from a machine roster with cheap and strong model tiers, each in its own worktree, then re-checks every result. |
 | `/tflow-triage` | user | Audits globally installed skills by real usage and removes the unused ones, with a backup and restore commands. |
 
 Typical flow:
@@ -23,7 +24,14 @@ Typical flow:
 ```
 /tflow-setup  →  /tflow-work  →  handoff  →  fresh session  →  /tflow-work  → …
                      ↑ /tflow-how, /tflow-why when a question comes up
+                     ↓ split with independent tickets → /tflow-swarm
 ```
+
+## Weaker models
+
+Split limits depend on the model that will build the ticket: ~10 files / ~400 lines for a strong tier, ~3 files / ~150 lines for a cheap one (unlisted models count as cheap). A split writes PRD → spec → tickets in one file, each part bounding the next; cheap-tier tickets also get exact steps, files and a verify command, so no design choice is left to the worker.
+
+Model tiers live in `~/.tflow/agents.json`, written by `python3 skills/tflow-swarm/scripts/swarm.py detect` and filled in by you.
 
 ## Rules every set-up project gets
 
@@ -68,10 +76,11 @@ skills/
   tflow-how/     SKILL.md
   tflow-why/     SKILL.md
   tflow-teach/   SKILL.md
+  tflow-swarm/   SKILL.md, scripts/swarm.py
   tflow-triage/  SKILL.md, scripts/scan.py, scripts/triage.py
 research/        design notes and source studies (super-board, pstack map, triage)
 ```
 
 ## Status
 
-Early and private. Thresholds (10 files, 400 lines, 200k/300k) are first guesses, to be calibrated on real projects.
+Early and private. Thresholds (10/3 files, 400/150 lines, 200k/300k) are first guesses, to be calibrated on real projects.
