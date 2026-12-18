@@ -25,7 +25,7 @@ Ask only when the answer changes the outcome, can't be looked up, has no known p
 1. **Detect.** Run `python3 -I scripts/detect.py`. It reads the repo, writes nothing and asks nothing. Treat its JSON as facts. Done when you have `kind`, `mode`, `setup`, `runtime` and `history`.
    - If `setup` is `relink`: a companion already exists. Follow only the relink part of [private-mode.md](private-mode.md), then jump to step 8.
 
-2. **Intent.** For `brownfield`, take it from the README, the manifest and recent commits ("keep building X, a …"), and don't ask. Ask "lo mau ngapain di project ini?" only for `greenfield` or `non-code`, or when those sources disagree. Done when you can say in one line what the work is.
+2. **Intent.** Ask "lo mau ngapain di project ini?" as a choice, not an open question: build 2–4 options from the README, the manifest, the repo's parts and recent commits (e.g. "lanjut fitur + release", "fokus ke `site/`", "maintenance + test"), recommended option first, with room for the user's own answer. The answer decides what Verify covers and which skills to offer. Skip it only when the user's opening message already says what the work is. Done when you can say in one line what the work is.
 
 3. **Mode.**
    - `private` or `open` came from evidence: state it with its `mode_evidence` and don't ask.
