@@ -4,24 +4,25 @@
 
 Keep the agent focused. Few skills are loaded globally, each project is set up once, each session does one task, and every claim has a source.
 
-## Two layers
+## Three parts
 
-| Layer | Where it lives | Loaded | What it does |
+| Part | Where it lives | Loaded | What it does |
 |---|---|---|---|
-| Router | the project's `AGENTS.md`, section "How we work" | every turn, by any harness | maps what is happening in the conversation to a skill |
-| Skills | `~/.agents/skills/tflow-*/SKILL.md` (symlinks to this repo) | only when a router row or a description matches | the fixed steps for one kind of work |
+| Pointer | the project's `AGENTS.md`: the `<!-- tflow: N -->` marker and a "How we work" line | every turn, by any harness | sends the agent to `towa-mode` |
+| `towa-mode` | `~/.agents/skills/towa-mode/SKILL.md` | once a session | checks the setup version, routes the conversation to a skill, holds the question gate |
+| Skills | `~/.agents/skills/tflow-*/SKILL.md` (symlinks to this repo) | when `towa-mode` routes to them, or their description matches | the fixed steps for one kind of work |
 
-You talk normally. When something in the conversation matches a router row, the agent reads that skill's file and follows it, and says in one line which skill it is using. Slash commands still work, but you don't need them.
+You talk normally. `towa-mode` matches what is happening to a skill, reads that skill's file and follows it, and says in one line which one it is using. Slash commands still work, but you don't need them.
 
-This copies pstack's design: there, `poteto-mode` lists triggers and the agent reads `../<name>/SKILL.md` by path. In tflow the router sits in `AGENTS.md`, which every harness loads by itself, so it works in Claude Code, Codex, agy, pi and the rest without a mode to switch on.
+This copies pstack's split. There, `/setup-pstack` writes machine settings once and `poteto-mode` is the per-session router that reads them and asks for a rerun when they are out of date. In tflow, `tflow-setup` writes the project's files once, and `towa-mode` is the router. The router lives in one file, so a change to it reaches every set-up project. The marker tells `towa-mode` when a project was set up by an older version.
 
-Before a project is set up there is no router, so only skill descriptions can match. `tflow-setup` is the one to match then ("setup project ini").
+In a repo with no `AGENTS.md` from tflow, `towa-mode` (or `tflow-setup`'s own description) still matches when real work starts, and setup runs first.
 
 ## Lifecycle of a project
 
 ```
 "setup project ini"
-   └─ tflow-setup ─ reads the repo, asks only weighty questions, writes AGENTS.md (rules + router),
+   └─ tflow-setup ─ reads the repo, asks only weighty questions, writes AGENTS.md (rules + towa-mode pointer),
                     CONTEXT.md, environment table, Verify section
 "tolong bikin fitur X"
    └─ tflow-work
@@ -36,7 +37,7 @@ Before a project is set up there is no router, so only skill descriptions can ma
         8 handoff   <notes>/handoff/<date>-<slug>.md: Done / Next / Open → fresh session
 ```
 
-Along the way, questions route on their own:
+Along the way, `towa-mode` routes questions:
 
 | You say | Skill |
 |---|---|
@@ -61,7 +62,7 @@ Split limits follow the tier of the model that will build the ticket (`~/.tflow/
 
 | What | Where |
 |---|---|
-| rules, router, Verify | `AGENTS.md` (+ `CLAUDE.md` with `@AGENTS.md`) |
+| rules, towa-mode pointer, Verify | `AGENTS.md` (+ `CLAUDE.md` with `@AGENTS.md`) |
 | domain words | `CONTEXT.md` |
 | work plans | `<notes>/work/<slug>.md` |
 | handoffs | `<notes>/handoff/<date>-<slug>.md` |

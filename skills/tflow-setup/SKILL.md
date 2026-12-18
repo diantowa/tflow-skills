@@ -56,23 +56,12 @@ Ask only when the answer changes the outcome, can't be looked up, has no known p
      - house style (brownfield);
      - the environment table from step 4;
      - the installed per-project skills, and when to reach each one;
-     - the **How we work** section, copied as written (it is the router: it makes the tflow skills start from conversation, no slash command needed):
+     - the marker `<!-- tflow: 1 -->` as the first line, so `towa-mode` can tell which setup version wrote the file;
+     - the **How we work** section, copied as written. The router itself lives in `towa-mode`, so changes to it reach every project without editing their files:
 
        > ## How we work
        >
-       > tflow skills live at `~/.agents/skills/<name>/SKILL.md`. When a row matches, read that file and follow it, without waiting for a slash command. Say in one line which one you are using. A trigger starts a skill; it never skips the skill's own yes-points.
-       >
-       > | When | Use |
-       > |---|---|
-       > | the user asks for a change: a feature, fix or refactor ("tolong…", "bikin…", "benerin…") | `tflow-work` |
-       > | a tiny, obvious change: one file, a few lines, nothing to decide | just do it and show proof; no tickets, no handoff |
-       > | "how does X work", "gimana X", or before changing code you haven't read | `tflow-how` |
-       > | "why is X like this", a regression, or before changing or arguing with something whose reason you don't know | `tflow-why` |
-       > | "teach me", "ajarin", "biar gue paham" | `tflow-teach` |
-       > | a change can't be proven because nothing drives the real app | `tflow-verify` |
-       > | a split left two or more independent tickets, or a large read-only sweep | offer `tflow-swarm`; workers cost money, so ask first |
-       > | an open design choice | the grilling skill, through the question gate |
-       > | a bug | reproduce it, trace the code path, read comments last |
+       > Work through towa-mode: at the start of a session, read `~/.agents/skills/towa-mode/SKILL.md` and follow it. If that file doesn't exist, skip this section.
 
      - a pointer to `CONTEXT.md` and `docs/`;
      - a **Verify** section: the exact commands to build, test and run the app or drive the changed behavior, and where each runs (local, remote host or CI, from step 4). Take them from the repo's scripts, CI config and README; ask only for what those don't show. If nothing drives the real app yet, write that down as an open item and offer `/tflow-verify` in the hand-off;

@@ -10,6 +10,7 @@ It composes existing skills (Matt Pocock's, pstack's ideas, super-board's ideas)
 
 | Skill | Invoked by | What it does |
 |---|---|---|
+| `towa-mode` | conversation or user | The front door and router, like pstack's `poteto-mode`. Checks the project's setup version, runs `/tflow-setup` if needed, routes the conversation to the skills below, holds the question gate. |
 | `/tflow-setup` | user or conversation | Onboards one project: detects kind, stack, history and mode, asks only weighty questions, writes `AGENTS.md`, `CONTEXT.md` and the environment table. Handles brownfield repos and private mode. |
 | `/tflow-work` | user or conversation | Runs one task from intake to handoff. Sizes it first: **fits** one session → build now; **split** → session-sized tickets. Pre-flight, verify, cleanup pass, risk gate, handoff. |
 | `/tflow-how` | user or conversation | Explains how part of the codebase works, from the code, with a fixed brief and a read-only subagent. |
@@ -19,7 +20,7 @@ It composes existing skills (Matt Pocock's, pstack's ideas, super-board's ideas)
 | `/tflow-swarm` | user, or offered from conversation | Runs independent tickets or read-only sweeps in parallel on other harnesses (claude, codex, agy, pi, opencode, cursor-agent) from a machine roster with cheap and strong model tiers, each in its own worktree, then re-checks every result. |
 | `/tflow-triage` | user | Audits globally installed skills by real usage and removes the unused ones, with a backup and restore commands. |
 
-You don't need the slash commands. `/tflow-setup` writes a router ("How we work") into the project's `AGENTS.md`, so the agent picks the skill from what you say, the way pstack's `poteto-mode` does. Only `/tflow-triage` stays slash-only. Full picture: [docs/how-it-works.md](docs/how-it-works.md).
+You don't need the slash commands. `/tflow-setup` writes a one-line pointer to `towa-mode` into the project's `AGENTS.md`, and `towa-mode` picks the skill from what you say, the way pstack's `poteto-mode` does. Only `/tflow-triage` stays slash-only. Full picture: [docs/how-it-works.md](docs/how-it-works.md).
 
 Typical flow:
 
@@ -42,7 +43,7 @@ Model tiers live in `~/.tflow/agents.json`, written by `python3 skills/tflow-swa
 - **Every claim has a source.** Tagged as checked, record or inferred. Unknown reason → find it (`/tflow-why`), then ask; never invent one.
 - **Code is the truth; comments are claims.** Follow and run the code path before trusting a comment, docstring, name or doc.
 - **Session budget.** Aim for 200k tokens, never pass 300k. Past 200k, open no new topic; hand off and start fresh.
-- **How we work.** The router: which skill to use for what is happening in the conversation.
+- **How we work.** A `<!-- tflow: N -->` marker and a pointer to `towa-mode`, the router.
 - **Verify.** Exact commands to build, test and run the app, and where they run (local, remote host, CI).
 
 ## Risk tiers
@@ -73,6 +74,7 @@ Add the names to `~/.tflow/keep.txt` so `/tflow-triage` never removes them. Scri
 
 ```
 skills/
+  towa-mode/     SKILL.md
   tflow-setup/   SKILL.md, brownfield.md, environments.md, private-mode.md, scripts/detect.py
   tflow-work/    SKILL.md, sizing.md, cleanup.md, attack.md
   tflow-verify/  SKILL.md
