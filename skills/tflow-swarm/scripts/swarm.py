@@ -59,7 +59,7 @@ HERDR = {
 }
 
 # Models the user named; tiers are theirs to confirm.
-SEED_MODELS = {"agy": [{"id": "hydrogen", "tier": "cheap", "verified": False}],
+SEED_MODELS = {"agy": [{"id": "gemini-4-hydrogen-medium", "tier": "cheap", "verified": False}],
                "codex": [{"id": "luna", "tier": "cheap", "verified": False}]}
 
 

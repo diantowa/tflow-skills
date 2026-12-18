@@ -74,6 +74,7 @@ for s in skills/*/; do
   n=$(basename "$s")
   ln -sfn "$PWD/$s" ~/.agents/skills/"$n"
   ln -sfn "$PWD/$s" ~/.claude/skills/"$n"
+  ln -sfn "$PWD/$s" ~/.gemini/antigravity-cli/skills/"$n"   # Antigravity (agy)
 done
 ```
 
