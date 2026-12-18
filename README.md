@@ -2,4 +2,72 @@
 
 # tflow-skills
 
-Created in [T3 Code](https://t3.codes).
+A small, agent-agnostic workflow skill pack. It keeps agents focused: few skills loaded globally, one project set up once, one task per session, and every claim backed by a source.
+
+It composes existing skills (Matt Pocock's, pstack's ideas, super-board's ideas) instead of re-implementing them, and keeps routing decisions in files and code rather than in the agent's head.
+
+## Skills
+
+| Skill | Invoked by | What it does |
+|---|---|---|
+| `/tflow-setup` | user | Onboards one project: detects kind, stack, history and mode, asks only weighty questions, writes `AGENTS.md`, `CONTEXT.md` and the environment table. Handles brownfield repos and private mode. |
+| `/tflow-work` | user | Runs one task from intake to handoff. Sizes it first: **fits** one session → build now; **split** → session-sized tickets. Pre-flight, verify, cleanup pass, risk gate, handoff. |
+| `/tflow-how` | user | Explains how part of the codebase works, from the code, with a fixed brief and a read-only subagent. |
+| `/tflow-why` | user or agent | Finds the reason behind code, a decision or a statement from the record (commits, PRs, notes), tagging record vs inferred. |
+| `/tflow-triage` | user | Audits globally installed skills by real usage and removes the unused ones, with a backup and restore commands. |
+
+Typical flow:
+
+```
+/tflow-setup  →  /tflow-work  →  handoff  →  fresh session  →  /tflow-work  → …
+                     ↑ /tflow-how, /tflow-why when a question comes up
+```
+
+## Rules every set-up project gets
+
+`/tflow-setup` writes these into the project's `AGENTS.md`, so they hold on every turn:
+
+- **Every claim has a source.** Tagged as checked, record or inferred. Unknown reason → find it (`/tflow-why`), then ask; never invent one.
+- **Code is the truth; comments are claims.** Follow and run the code path before trusting a comment, docstring, name or doc.
+- **Session budget.** Aim for 200k tokens, never pass 300k. Past 200k, open no new topic; hand off and start fresh.
+- **Verify.** Exact commands to build, test and run the app, and where they run (local, remote host, CI).
+
+## Risk tiers
+
+One 1/2/3 scale for both environments and changes:
+
+| Tier | Environment | Change |
+|---|---|---|
+| 1 | local, preview, personal staging | everything else |
+| 2 | shared staging (ask before wiping data) | shared interfaces, dependencies, CI, non-destructive migrations |
+| 3 | prod, or unknown (read-only, approve every write) | auth, money, secrets, destructive migrations, prod config, >~400 lines |
+
+## Install
+
+Skills are plain folders with a `SKILL.md`. Link them into each agent's skills directory:
+
+```sh
+for s in skills/*/; do
+  n=$(basename "$s")
+  ln -sfn "$PWD/$s" ~/.agents/skills/"$n"   # Codex and other Agent Skills agents
+  ln -sfn "$PWD/$s" ~/.claude/skills/"$n"   # Claude Code
+done
+```
+
+Add the names to `~/.tflow/keep.txt` so `/tflow-triage` never removes them. Scripts need Python 3 and only the standard library.
+
+## Layout
+
+```
+skills/
+  tflow-setup/   SKILL.md, brownfield.md, environments.md, private-mode.md, scripts/detect.py
+  tflow-work/    SKILL.md, sizing.md, cleanup.md
+  tflow-how/     SKILL.md
+  tflow-why/     SKILL.md
+  tflow-triage/  SKILL.md, scripts/scan.py, scripts/triage.py
+research/        design notes and source studies (super-board, pstack, triage)
+```
+
+## Status
+
+Early and private. Thresholds (10 files, 400 lines, 200k/300k) are first guesses, to be calibrated on real projects.
