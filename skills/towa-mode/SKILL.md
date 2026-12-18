@@ -13,7 +13,7 @@ The current setup version is **1**. Look for `<!-- tflow: N -->` at the top of t
 
 | Found | Do |
 |---|---|
-| no marker, or no `AGENTS.md` | If the user only asked a question, answer it and offer `tflow-setup` in one line. If real work is starting, run `tflow-setup` first; it only reads until it asks its questions. |
+| no marker, or no `AGENTS.md` | Run `tflow-setup` now if the user called towa-mode by name ("towa-mode", "pakai tflow", `/towa-mode`) or real work is starting; don't ask first, setup only reads until it asks its questions. If you loaded towa-mode yourself and the user only asked a question, answer it and offer `tflow-setup` in one line. |
 | a number lower than 1 | Say once per session: "Setup tflow di project ini versi lama; update?" On yes, rerun `tflow-setup` step 7 only. |
 | 1 | Go on. |
 
