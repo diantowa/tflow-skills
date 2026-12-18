@@ -40,3 +40,17 @@ Not sure a comment fits the list: delete it.
 | A lint or type suppression | Look up the rule. If it guards correctness or safety, remove the suppression and fix the code |
 
 Report: deletions, code fixes made, constraints offered, and anything left open.
+
+## Sweep mode: comments in existing code
+
+For when the user asks to clean comments out of code this task did not write ("bersihin komentar", "no-comment di modul X"). It is its own task through `tflow-work`, never mixed into another change.
+
+- **Comments only.** No code change rides along, not even a rename the table above asks for. Slop in the code itself is a normal refactor task. Behavior-changing fixes go in the report as follow-up tickets.
+- **Same rules.** Keep the four kinds above. Delete narration and commented-out code. Workarounds, surprises and constraints are **reported, not deleted**: they point at something real in code the team owns.
+- **Size per module.** Each module or folder is one ticket, sized as **cheap** in [sizing.md](sizing.md). Tickets don't touch each other's files, so two or more can go to `/tflow-swarm`.
+- **Proof, both needed:**
+  1. `python3 <this skill folder>/scripts/comment_only.py <base>`, run from the project root, exits 0: every changed line is a comment, a blank, or a trailing comment cut off unchanged code. It prints anything else; docstrings and unknown file types land there for a person to judge.
+  2. The Verify commands in `AGENTS.md` still pass (build, tests).
+- **Risk tier 1**, since behavior cannot change once proof 1 passes. A file the team marks as owned by others (CODEOWNERS, vendored code) is skipped and reported.
+
+Report per module: comments deleted, comments kept and why, and the reported list (workarounds, surprises, constraints) as candidate tickets.

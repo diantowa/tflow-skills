@@ -42,6 +42,7 @@ Same question gate and candor as `/tflow-setup`: ask only weighty questions, dec
    - Verify with the Verify section of `AGENTS.md`: its commands, where it says they run (local, remote host or CI). Check the real behavior the task changes, not only that it compiles. Keep the evidence: command and result. If `AGENTS.md` has no way to verify this, say so plainly and suggest `/tflow-verify`; never report done without evidence.
    - If the change turns out bigger than sized, stop. Re-size it, and split the rest into tickets.
    - Run the cleanup pass from [cleanup.md](cleanup.md) on your diff.
+   - A task that only cleans comments out of existing code uses the sweep mode in [cleanup.md](cleanup.md) instead.
 
 7. **Gate.** Act on the change risk tier:
    - **1:** commit, if the project lets the agent commit.

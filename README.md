@@ -96,7 +96,7 @@ Then, in each project, say "pakai tflow" (or run `/tflow-setup`).
 skills/
   towa-mode/     SKILL.md
   tflow-setup/   SKILL.md, brownfield.md, environments.md, private-mode.md, scripts/detect.py
-  tflow-work/    SKILL.md, sizing.md, cleanup.md, attack.md
+  tflow-work/    SKILL.md, sizing.md, cleanup.md, attack.md, scripts/comment_only.py
   tflow-verify/  SKILL.md
   tflow-how/     SKILL.md
   tflow-why/     SKILL.md
