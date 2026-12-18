@@ -19,20 +19,41 @@ The current setup version is **2**. Look for `<!-- tflow: N -->` at the top of t
 
 ## 2. Route
 
-Say in one line which skill you are using. A route starts a skill; it never skips that skill's own yes-points.
+Route every user message, not only ones that sound like a skill. First answer these about the message, each on its own, yes or no:
 
-| When | Use |
+| # | Judgment |
 |---|---|
-| the user asks for a change: a feature, fix or refactor ("tolong…", "bikin…", "benerin…"), or picks up a ticket or handoff | `tflow-work` |
-| a tiny, obvious change: one file, a few lines, nothing to decide | just do it and show proof; no tickets, no handoff |
-| "how does X work", "gimana X", or before changing code you haven't read | `tflow-how` |
-| "why is X like this", a regression, or before changing or arguing with something whose reason you don't know | `tflow-why` |
-| "teach me", "ajarin", "biar gue paham" | `tflow-teach` |
-| a change can't be proven because nothing drives the real app | `tflow-verify` |
-| a split left two or more independent tickets, or a large read-only sweep | offer `tflow-swarm`; workers cost money, so ask first |
-| an open design choice | the grilling skill, through the question gate below |
-| a bug | reproduce it, trace the code path, read comments last |
-| the user asks to prune installed skills | tell them to run `/tflow-triage`; never start it yourself |
+| J1 | Does the user want something in the project to change (a feature, fix, refactor, a ticket or handoff to pick up)? |
+| J2 | Do they ask how something works? |
+| J3 | Do they ask why something is the way it is? |
+| J4 | Do they report something broken or a regression? |
+| J5 | Is there an open design choice nobody has decided yet? |
+| J6 | Does the message only continue the step already running ("ok", "lanjut", "gas", an answer to your question)? |
+| J7 | Only if J1: is the change tiny, one file and a few lines, nothing to decide? |
+
+Then take the first row that matches, top to bottom:
+
+| Match | Do |
+|---|---|
+| J6 | Carry on with the skill already running. Don't route again. |
+| J4 | Reproduce it, trace the code path (`tflow-how`), find the reason (`tflow-why`), read comments last; then fix through `tflow-work`. |
+| J1 and J5 | The grilling skill through the question gate below, then `tflow-work`. |
+| J1 and J7 | Just do it and show proof; no tickets, no handoff. |
+| J1 | `tflow-work`. |
+| J2 and J3, or "teach me", "ajarin", "biar gue paham" | `tflow-teach`. |
+| J2 | `tflow-how`. |
+| J3 | `tflow-why`. |
+| J5 | The grilling skill through the question gate below. |
+| none | Answer it directly. Section 3 and the `AGENTS.md` rules still hold. |
+
+These come on top of the row, when they happen:
+
+- Before changing code you haven't read, run `tflow-how`; before changing or arguing with something whose reason you don't know, run `tflow-why`.
+- A change can't be proven because nothing drives the real app: `tflow-verify`.
+- A split left two or more independent tickets, or a large read-only sweep: offer `tflow-swarm`; workers cost money, so ask first.
+- The user asks to prune installed skills: tell them to run `/tflow-triage`; never start it yourself.
+
+Say in one line which skill you are using. A route starts a skill; it never skips that skill's own yes-points.
 
 ## 3. Hold these all session
 

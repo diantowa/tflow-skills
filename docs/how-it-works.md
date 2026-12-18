@@ -37,7 +37,7 @@ In a repo with no `AGENTS.md` from tflow, `towa-mode` (or `tflow-setup`'s own de
         8 handoff   <notes>/handoff/<date>-<slug>.md: Done / Next / Open → fresh session
 ```
 
-Along the way, `towa-mode` routes questions:
+Along the way, `towa-mode` routes every message. The model answers a few yes/no judgments about it (asks for a change? asks how or why? reports a bug? an open design choice? only says "lanjut"?) and a table in `towa-mode` picks the skill, so you never need to name one. Some examples:
 
 | You say | Skill |
 |---|---|
@@ -45,6 +45,9 @@ Along the way, `towa-mode` routes questions:
 | "kenapa X begini?" | `tflow-why`: commits, PRs and notes first, then one question; tags record vs inferred |
 | "ajarin gue X" | `tflow-teach`: how + why, at your pace |
 | "gimana buktiin ini jalan?" with no way to drive the app | `tflow-verify`: builds a project-local verify skill |
+| "X rusak sejak kemarin" | reproduce, then `tflow-how` and `tflow-why`, then the fix through `tflow-work` |
+| "ok", "lanjut", "gas" | carries on with the skill already running |
+| anything else | a plain answer; the session rules still hold |
 
 `tflow-triage` (pruning globally installed skills) stays slash-only, because it removes things from your machine.
 
