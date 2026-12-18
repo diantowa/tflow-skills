@@ -169,6 +169,8 @@ def main():
         mode, why = "private", f"team .gitignore ignores {', '.join(ignored_agent)}"
     elif tracked_agent:
         mode, why = "open", f"tracked: {', '.join(tracked_agent)}"
+    elif hist and hist["ai_trailers"]:
+        mode, why = "open", f"history already shows AI use: {hist['ai_trailers']} AI co-author trailers"
     else:
         mode, why = "unknown", "no signal; ask once"
 

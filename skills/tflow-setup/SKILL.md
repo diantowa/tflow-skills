@@ -5,11 +5,11 @@ description: Onboard one project. Reads the repo, asks only what it can't look u
 
 # tflow-setup
 
-Onboards the current project once, so no agent has to be re-fed the same context. It works like a wizard:
+Onboards the current project once, so no agent has to be re-fed the same context. Calling it is the yes: run straight through to written files.
 
 - facts come from code;
-- only weighty questions reach the user, one at a time, recommended option first;
-- every answer is kept in the session as you go;
+- every gap with a safe default gets that default, listed at the end;
+- only questions that pass the gate reach the user, one at a time, recommended option first. A repo with clear evidence may need none;
 - every file is written once, at the end.
 
 Paths are relative to this skill's folder.
@@ -25,14 +25,14 @@ Ask only when the answer changes the outcome, can't be looked up, has no known p
 1. **Detect.** Run `python3 -I scripts/detect.py`. It reads the repo, writes nothing and asks nothing. Treat its JSON as facts. Done when you have `kind`, `mode`, `setup`, `runtime` and `history`.
    - If `setup` is `relink`: a companion already exists. Follow only the relink part of [private-mode.md](private-mode.md), then jump to step 8.
 
-2. **Intent.** Ask "lo mau ngapain di project ini?", unless the repo and the user's opening message already make it obvious. Done when you can say in one line what the work is.
+2. **Intent.** For `brownfield`, take it from the README, the manifest and recent commits ("keep building X, a …"), and don't ask. Ask "lo mau ngapain di project ini?" only for `greenfield` or `non-code`, or when those sources disagree. Done when you can say in one line what the work is.
 
 3. **Mode.**
    - `private` or `open` came from evidence: state it with its `mode_evidence` and don't ask.
    - `unknown`: ask once, recommending `open` for the user's own projects and `private` for client or team repos.
    - Save the answer as the default in `~/.tflow/profile.md`.
 
-4. **Environments.** Settle where code is built, tested and deployed, and what each environment allows. Follow [environments.md](environments.md). Done when every environment the project touches has a risk tier.
+4. **Environments.** Settle where code is built, tested and deployed, and what each environment allows. Follow [environments.md](environments.md); it asks only when the defaults don't fit. Done when every environment the project touches has a risk tier.
 
 5. **Branch on `kind`:**
    - `brownfield`: follow [brownfield.md](brownfield.md) (map, house style, AI-trace report).
@@ -40,15 +40,15 @@ Ask only when the answer changes the outcome, can't be looked up, has no known p
    - `non-code`: ask what the deliverable is (video, document, design…), then go to step 6.
 
 6. **Skills.**
-   - From `~/.tflow/library.json`, pick only the skills this intent, stack and kind need. Propose them as one list, with the reason per skill.
-   - Install the approved ones inside the project with `npx skills add <source> -s <name>`, without `-g`.
+   - From `~/.tflow/library.json`, pick only the skills this intent, stack and kind need, with the reason per skill. Don't stop to ask: list them in the hand-off as an offer.
+   - When the user takes the offer, install inside the project with `npx skills add <source> -s <name>`, without `-g`.
    - In private mode, add the install dirs (`.agents/`, `.claude/`) to `.git/info/exclude` first, unless the team's `.gitignore` already covers them.
    - Stack rules count as skills here, for example a TypeScript best-practices skill for a TS repo. They are per project, never global.
-   - Done when every proposed skill is installed or declined.
+   - Done when the list is ready for the hand-off (it may be empty).
 
 7. **Write.**
-   - Show the file list and a short preview, then write them once.
-   - **open:** write `AGENTS.md` (plus `CLAUDE.md` containing `@AGENTS.md`) and `CONTEXT.md` in the repo. If the repo already tracks an `AGENTS.md`, show the diff and get a yes before changing a team file.
+   - Write them once, without a preview: new files are untracked and `git` shows and undoes them. Don't commit them; the user decides that.
+   - **open:** write `AGENTS.md` (plus `CLAUDE.md` containing `@AGENTS.md`) and `CONTEXT.md` in the repo. If the repo already tracks one of these files, show the diff and get a yes before changing a team file. That is the one yes setup asks for itself.
    - **private:** create the companion and its links, following [private-mode.md](private-mode.md).
    - `AGENTS.md` holds:
      - intent;
@@ -79,4 +79,4 @@ Ask only when the answer changes the outcome, can't be looked up, has no known p
 
      Keep it short. It loads on every turn.
 
-8. **Hand off.** Report what was written and where. Close with "Yang gue putuskan sendiri", then name the next step as a `/tflow-work` call: usually the first slice of work from step 2 or 5.
+8. **Hand off.** Report what was written and where, and the skill offer from step 6. Close with "Yang gue putuskan sendiri" (every default you took, so the user can correct one in a word), then name the next step as a `/tflow-work` call: usually the first slice of work from step 2 or 5.

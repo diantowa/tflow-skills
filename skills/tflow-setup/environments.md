@@ -11,7 +11,7 @@ Read `runtime` from detect:
 - `heavy_build` (maven, gradle, compose, dotnet) is a sign that a laptop may not be the place to build. A Java monorepo or a full compose stack is often more than the dev machine can carry.
 - `ci` means a pipeline already runs the tests.
 
-Ask once, recommended option first. Only offer options that fit the project:
+Default to **local** when `heavy_build` is empty, with `ci` (if any) as the second check, and don't ask. Ask once, recommended option first, only when `heavy_build` is set or the README points elsewhere. Only offer options that fit the project:
 
 - **local**: run commands on this machine.
 - **remote host**: a VPS, a home server, or a tailnet machine, reached by an ssh alias (e.g. `ssh build-box`). Record the alias and the repo path on the host, never IPs, keys or passwords. How code gets there:
@@ -20,7 +20,7 @@ Ask once, recommended option first. Only offer options that fit the project:
 - **agent on the host**: the agent itself runs where the code builds, through a linked T3 environment or a CLI agent on the VPS. Nothing has to be synced.
 - **CI only**: push a branch and read the pipeline result. It's slow but needs nothing local. Fits when the user can't build anywhere else.
 
-Also ask about **data**: local seed, a shared dev/staging database, or none. "Don't use local data" is a real preference; record it.
+**Data:** take it from the repo (seed scripts, `.env.example`, compose files). Ask only when the project clearly uses a database and the repo doesn't say which. "Don't use local data" is a real preference; record it.
 
 ## 2. Risk tier per environment
 
@@ -32,7 +32,7 @@ These are pureko's risk tiers, applied to environments:
 | 2, costs others | shared staging or dev that QA or teammates use | acts freely on reads and deploys. Asks before anything that wipes or reseeds shared data |
 | 3, real users | prod | read-only by default: logs, metrics, read queries. Any write needs approval per action, with the exact command shown first |
 
-Pre-fill from evidence (`env_files`, `deploy_files`, `ci`), then confirm the tier for each environment in one question. An environment nobody mentions isn't guessed: it stays unknown, and the agent treats unknown as tier 3.
+Fill from evidence (`env_files`, `deploy_files`, `ci`) without asking: local is tier 1, and any deploy target whose tier the repo doesn't state is tier 3 until the user says otherwise. An environment nobody mentions isn't guessed: it stays unknown, and the agent treats unknown as tier 3. List the tiers you set under "Yang gue putuskan sendiri".
 
 ## Output
 
