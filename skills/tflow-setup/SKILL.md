@@ -61,7 +61,7 @@ Ask only when the answer changes the outcome, can't be looked up, has no known p
 
        > ## How we work
        >
-       > Work through towa-mode: at the start of a session, read `~/.agents/skills/towa-mode/SKILL.md` and follow it. If that file doesn't exist, skip this section.
+       > Work through towa-mode: at the start of a session, load the `towa-mode` skill and follow it. It is in your skills folder (usually `~/.agents/skills/towa-mode/SKILL.md`). If you have no such skill, skip this section.
 
      - a pointer to `CONTEXT.md` and `docs/`;
      - a **Verify** section: the exact commands to build, test and run the app or drive the changed behavior, and where each runs (local, remote host or CI, from step 4). Take them from the repo's scripts, CI config and README; ask only for what those don't show. If nothing drives the real app yet, write that down as an open item and offer `/tflow-verify` in the hand-off;

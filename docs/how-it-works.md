@@ -9,7 +9,7 @@ Keep the agent focused. Few skills are loaded globally, each project is set up o
 | Part | Where it lives | Loaded | What it does |
 |---|---|---|---|
 | Pointer | the project's `AGENTS.md`: the `<!-- tflow: N -->` marker and a "How we work" line | every turn, by any harness | sends the agent to `towa-mode` |
-| `towa-mode` | `~/.agents/skills/towa-mode/SKILL.md` | once a session | checks the setup version, routes the conversation to a skill, holds the question gate |
+| `towa-mode` | your skills folder, usually `~/.agents/skills/towa-mode/SKILL.md` | once a session | checks the setup version, routes the conversation to a skill, holds the question gate |
 | Skills | `~/.agents/skills/tflow-*/SKILL.md` (symlinks to this repo) | when `towa-mode` routes to them, or their description matches | the fixed steps for one kind of work |
 
 You talk normally. `towa-mode` matches what is happening to a skill, reads that skill's file and follows it, and says in one line which one it is using. Slash commands still work, but you don't need them.

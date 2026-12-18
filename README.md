@@ -74,7 +74,17 @@ for s in skills/*/; do
   n=$(basename "$s")
   ln -sfn "$PWD/$s" ~/.agents/skills/"$n"
   ln -sfn "$PWD/$s" ~/.claude/skills/"$n"
-  ln -sfn "$PWD/$s" ~/.gemini/antigravity-cli/skills/"$n"   # Antigravity (agy)
+done
+```
+
+Antigravity (agy) is the exception: it resolves links and refuses to read files outside its allowed folders, so a linked skill shows up in its list but cannot be opened. Copy instead, and run this again after each edit:
+
+```sh
+for s in skills/*/; do
+  n=$(basename "$s")
+  for d in ~/.gemini/antigravity-cli/skills ~/.gemini/config/skills; do
+    rsync -a --delete "$s" "$d/$n/"
+  done
 done
 ```
 
