@@ -1,6 +1,6 @@
 ---
 name: tflow-swarm
-description: Run independent tickets or read-only sweeps in parallel on other agent harnesses (claude, codex, agy, pi, opencode, cursor-agent…) and models from the machine roster, then check their work. Use when a split plan has tickets with no blockers between them, or a large read-only sweep, and the user wants it faster or cheaper. Always offer first and get a yes: workers cost money.
+description: Run independent tickets or read-only sweeps in parallel on other agent harnesses (claude, codex, agy, pi, opencode, cursor-agent…) and models from the machine roster, then check their work. Use when a split plan has tickets with no blockers between them, or a large read-only sweep, and the user wants it faster or cheaper. Always offer first and get a yes, because workers cost money.
 ---
 
 # tflow-swarm
