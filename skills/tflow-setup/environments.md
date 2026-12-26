@@ -1,6 +1,6 @@
 # Environments
 
-The goal is to work out where commands run and what each environment allows, so the agent acts with confidence where risk is low and stops where it's high.
+The goal is to work out where commands and exports run and what each environment allows, so the agent acts with confidence where risk is low and stops where it's high.
 
 Agents tend to fear the wrong thing. They avoid staging, which exists to be broken, and still take risks near prod. An explicit tier per environment fixes both: staging becomes a place to act freely, and prod becomes a place to stop.
 
@@ -32,7 +32,7 @@ These are pureko's risk tiers, applied to environments:
 | 2, costs others | shared staging or dev that QA or teammates use | acts freely on reads and deploys. Asks before anything that wipes or reseeds shared data |
 | 3, real users | prod | read-only by default: logs, metrics, read queries. Any write needs approval per action, with the exact command shown first |
 
-Fill from evidence (`env_files`, `deploy_files`, `ci`) without asking: local is tier 1, and any deploy target whose tier the repo doesn't state is tier 3 until the user says otherwise. An environment nobody mentions isn't guessed: it stays unknown, and the agent treats unknown as tier 3. List the tiers you set under "Yang gue putuskan sendiri".
+Fill from evidence (`env_files`, `deploy_files`, `ci`) without asking: local is tier 1, and any deploy target whose tier the repo doesn't state is tier 3 until the user says otherwise. An environment nobody mentions isn't guessed: it stays unknown, and the agent treats unknown as tier 3. Flag consequential assumptions in the setup summary.
 
 ## Output
 

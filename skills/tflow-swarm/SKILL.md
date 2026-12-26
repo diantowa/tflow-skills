@@ -37,7 +37,11 @@ The roster lives in `~/.tflow/agents.json` (per machine, not per project). Scrip
 4. **Prepare.**
    - Write jobs: one worktree each. Headless: `git worktree add ../<repo>-swarm-<id> -b swarm/<id>`. Herdr: the script runs `herdr worktree create` itself.
    - Read jobs on a harness whose read-only mode is not enforced: give them a worktree too, and throw it away afterwards. The herdr backend does this on its own.
-   - One prompt file per job in `<notes>/swarm/<run>/<id>.md`: the ticket, the project's AGENTS.md rules that apply, the exact verify command, and "Report what you changed and the verify output. Do not commit." Workers see no conversation, so the prompt must stand alone.
+   - One prompt file per job in `<notes>/swarm/<run>/<id>.md`: the ticket, the project's AGENTS.md rules that apply, the per-project skills that match the ticket, the exact verify command, and this unattended brief, as written:
+
+     > Work unattended. Skip onboarding, grilling, questions and delegation. Decide from the ticket and AGENTS.md within the assigned scope. Load the named per-project skills and follow them. If a decision is missing, stop and report the blocker. Report what you changed and the verify output. Leave commits to the main session.
+
+     Workers see no conversation, so the prompt must stand alone.
    - Write `plan.json` (format in the script's header). Prompt file paths must be absolute.
 5. **Run.** `python3 scripts/swarm.py run <plan.json>`. Each job writes `<id>.out` and `<id>.json` (headless: exit code, time, timeout; herdr: pane, agent name, final state).
    - Herdr state `blocked` means the worker is waiting at an approval or a question. Read it with `herdr agent read <name>`, then ask the user. Never answer an approval on the user's behalf.
@@ -46,8 +50,8 @@ The roster lives in `~/.tflow/agents.json` (per machine, not per project). Scrip
    - read the diff in its worktree, not only its report;
    - run the verify command yourself;
    - a failed or timed-out job is rerun once on a stronger model, or taken back into the main session.
-   Merge passing branches one at a time, running the tests after each merge. Remove the worktrees. Herdr: close only the panes and worktree workspaces this run created (`herdr worktree remove --workspace <id>`, `herdr pane close <pane>`), never others.
-7. **Hand off.** Tick the tickets, mark first-time models `"verified": true` in the roster, and write the handoff as in `/tflow-work` step 8, with one line per job: worker, model, result.
+   The coordinator applies the normal gates before integration. Workers leave uncommitted diffs, so preserve and apply each verified diff or commit it in its worktree when authorized before merging. Run the tests after each integration. Remove only worktrees whose results have been preserved. Herdr: close only the panes and worktree workspaces this run created (`herdr worktree remove --workspace <id>`, `herdr pane close <pane>`), never others.
+7. **Hand off.** Tick verified, integrated tickets only, mark successful first-time models `"verified": true` in the roster, and write the handoff as in `/tflow-work` step 8, with one line per job: worker, model, result.
 
 ## Rules
 

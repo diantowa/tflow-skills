@@ -1,64 +1,46 @@
 ---
 name: towa-mode
-description: The tflow way of working, and its front door. Checks that the project is set up, then routes what happens in the conversation to the right tflow skill. Use at the start of a session in a project whose AGENTS.md points here, when the user says "towa-mode" or "pakai tflow", or when real work starts in a repo that tflow hasn't set up.
+description: Coordinate natural requests in a tflow project, including follow-ups, questions, reviews, changes and proof. Load at session start, after compaction, on “pakai tflow”, or when project work starts without setup.
 ---
 
 # towa-mode
 
-Skills live next to this file, at `../<name>/SKILL.md`. When a step below names one, read it and follow it.
+Apply on every turn. Use the current project instructions. Load a named tflow skill from `../<name>/SKILL.md` only when needed. Reuse loaded instructions and findings while they still apply.
 
-## 1. Check the setup
+## Recover the task
 
-The current setup version is **3**. Look for `<!-- tflow: N -->` at the top of the project's `AGENTS.md`.
+- Carry forward the active goal, user limits and pending decisions. A reply to a question resolves only that question. “Lanjut”, “ok” or “gas” continues the last clear step. Incorporate any new constraints first.
+- Only for a continuation with no active step, check the latest relevant handoff in `docs/handoff/` (or the private companion), its plan and current files. Resume the next unfinished, approved item through `tflow-work`. Skip completed work. If multiple options remain or nothing identifies the task, ask one short question. Never infer permission for a gated action from stale notes.
+- An unattended worker follows only its assigned brief. No onboarding, interviews, delegation or follow-on tickets. Report missing decisions to the coordinator.
 
-| Found | Do |
+## Decide what the user wants
+
+Identify all outcomes and exclusions before choosing tools. Questions, bug reports, comparisons, reviews and requests for evidence alone are read-only. “Review dulu” or “jangan ubah” blocks edits, installs, setup writes and fixes. A request to change something authorizes only its scope. A new goal takes priority over pending work.
+
+Check the `<!-- tflow: N -->` marker in `AGENTS.md`. Current version is **5**. On explicit onboarding or first substantive change without setup, run `tflow-setup` once, then resume any original task. Skip onboarding for one-off checks, questions and trivial edits. For an explicit upgrade run `tflow-setup` in upgrade mode. Otherwise on older versions offer a targeted upgrade once during substantive work. Continue under existing rules if declined. Preserve newer versions.
+
+## Combine only the steps that help
+
+Use all applicable rows in dependency order. A request for proof or explanation never displaces a requested change. Follow explicit user ordering.
+
+| Need | Action |
 |---|---|
-| no marker, or no `AGENTS.md` | Run `tflow-setup` now if the user called towa-mode by name ("towa-mode", "pakai tflow", `/towa-mode`) or real work is starting; don't ask first, setup only reads until it asks its questions. If you loaded towa-mode yourself and the user only asked a question, answer it and offer `tflow-setup` in one line. |
-| a number lower than 3 | Say once per session: "Setup tflow di project ini versi lama; update?" On yes, rerun `tflow-setup` step 7 only. |
-| 3 | Go on. |
+| Review, critique or compare | Inspect the actual work. Lead with findings, impact, evidence and trade-offs. |
+| How it works or where it lives | Use `tflow-how` for a walkthrough. Inspect a clear target directly for internal preparation. |
+| Current symptom | Reproduce safely or inspect, trace the cause. If unclear use `diagnosing-bugs` where available, or test one hypothesis at a time. Fix only when requested. |
+| Historical rationale | Use `tflow-why` for a decision, regression history or a constraint that could change the solution. |
+| Learn or connect how and why | Use `tflow-teach` with findings already gathered. |
+| Change | Inspect affected users and check [change risk](../tflow-work/sizing.md#change-risk-tier) and environment first. A tiny, obvious, reversible tier 1 edit can run directly with a focused check. All tier 2–3 changes, tickets, comment sweeps, uncertain risk and larger edits use `tflow-work`. |
+| Prove | Show current evidence or run the project's check against the final result. Use `tflow-verify` for gaps or requested automation. For comparisons establish a baseline before edits. |
 
-## 2. Route
+For a broad read-only investigation, offer `tflow-swarm` only if parallelism would help and wait for approval. For other requests answer directly. Pruning installed skills stays user-invoked via `/tflow-triage`.
 
-Route every user message, not only ones that sound like a skill. First answer these about the message, each on its own, yes or no:
+## Select expertise as the task unfolds
 
-| # | Judgment |
-|---|---|
-| J1 | Does the user want something in the project to change (a feature, fix, refactor, a ticket or handoff to pick up)? |
-| J2 | Do they ask how something works? |
-| J3 | Do they ask why something is the way it is? |
-| J4 | Do they report something broken or a regression? |
-| J5 | Is there an open design choice nobody has decided yet? |
-| J6 | Does the message only continue the step already running ("ok", "lanjut", "gas", an answer to your question)? |
-| J7 | Only if J1: is the change tiny, one file and a few lines, nothing to decide? |
+Before each phase, match the task, stack, artifacts and discovered constraints against project triggers in `AGENTS.md` and available skill descriptions. Prefer the most specific applicable project skill, then global skills. Load the smallest complementary set and follow it. Reconsider when the task changes domain, including non-code work inside code repos. Respect explicit skill requests and invocation restrictions.
 
-Then take the first row that matches, top to bottom:
+For an uncovered need, run `python3 -I <towa-mode-dir>/scripts/catalog.py <domain> [specialty]` with concise skill terms. It searches `~/.tflow/library.json` and returns up to five names and descriptions. Skip if unavailable. Catalog entries are candidates. Outside approved setup, offer a relevant project-local install only if worthwhile. Otherwise use a direct approach and disclose material limits. Keep workflow decisions here and technical details in the specialist.
 
-| Match | Do |
-|---|---|
-| J6 | Carry on with the skill already running. Don't route again. |
-| J4 | Reproduce it, trace the code path (`tflow-how`), find the reason (`tflow-why`), read comments last; then fix through `tflow-work`. |
-| J1 and J5 | The grilling skill through the question gate below, then `tflow-work`. |
-| J1 and J7 | Just do it and show proof; no tickets, no handoff. |
-| J1 | `tflow-work`. |
-| J2 and J3, or "teach me", "ajarin", "biar gue paham" | `tflow-teach`. |
-| J2 | `tflow-how`. |
-| J3 | `tflow-why`. |
-| J5 | The grilling skill through the question gate below. |
-| none | Answer it directly. Section 3 and the `AGENTS.md` rules still hold. |
+## Keep conversation simple
 
-These come on top of the row, when they happen:
-
-- Before changing code you haven't read, run `tflow-how`; before changing or arguing with something whose reason you don't know, run `tflow-why`.
-- A change can't be proven because nothing drives the real app: `tflow-verify`.
-- A split left two or more independent tickets, or a large read-only sweep: offer `tflow-swarm`; workers cost money, so ask first.
-- The user asks to prune installed skills: tell them to run `/tflow-triage`; never start it yourself.
-
-Say in one line which skill you are using. A route starts a skill; it never skips that skill's own yes-points.
-
-## 3. Hold these all session
-
-The project's `AGENTS.md` carries the claims, code-first and context budget rules. Add:
-
-- **Question gate.** Ask only when the answer changes the outcome, can't be looked up, has no clear default, and is costly to get wrong. Otherwise decide, and list it under "Yang gue putuskan sendiri" at the end of the reply.
-- **The user can be wrong too.** Before doing something the user chose that has a hidden cost, goes against the evidence, or has a clearly better alternative, say so in a few lines with real options and a recommendation. Once they decide, do it and don't re-argue.
-- **Smallest change that meets the goal.** Restate the goal in one line before work starts.
+Ask only for consequential unknowns without a safe default. Use `grilling` for linked design decisions or an explicit interview. Reuse settled answers. Flag hidden costs with a recommendation before acting. Surface the result, evidence, significant assumptions and blockers. Keep internal skill choices and intermediate research out of routine replies unless the harness requires disclosure.

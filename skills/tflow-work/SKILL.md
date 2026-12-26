@@ -1,77 +1,53 @@
 ---
 name: tflow-work
-description: Do one piece of work in a set-up project. Sizes the task against one context first; work that fits is built now, work that doesn't is split into tickets that each fit one fresh context, built one after another. Use when the user asks for a feature, fix or refactor ("tolong…", "bikin…", "benerin…"), or picks up a ticket or handoff. Not for questions, and not for tiny obvious edits.
+description: Implement requested changes, deliverables and approved tickets in a project. Resume work from a handoff. Use for fixes when a change is requested. Leave questions, reviews and diagnosis-only requests read-only.
 ---
 
 # tflow-work
 
-Runs one task from intake to handoff. The first decision is the size: does the task fit in **one context** (about 200k tokens, see the context budget rule in `AGENTS.md`)? That one decision sets how heavy the rest is.
+Follow [towa-mode](../towa-mode/SKILL.md) for user intent, expertise and questions. When called directly apply those rules once, without routing back to this skill. Reuse the investigation and decisions already made.
 
-Paths are relative to this skill's folder. `<notes>` means `docs/` in open mode and the companion repo in private mode (`AGENTS.md` says which).
+`<notes>` is `docs/` in open mode or the project's private companion notes location. Use [noncode.md](noncode.md) for artifact steps even in a code project.
 
-Same question gate and candor as `/tflow-setup`: ask only weighty questions, decide the rest, list it under "Yang gue putuskan sendiri".
+## 1. Load
 
-## Steps
+Use relevant project instructions, context and any active plan. For a continuation, match the handoff to the current task and branch, confirm what is already complete and check the next ticket's approval and blockers. Unrelated handoffs never override a new request. If setup is missing, follow the router's setup rule, then return to the task.
 
-1. **Load.** Read `AGENTS.md`, `CONTEXT.md` and the newest file in `<notes>/handoff/`. Do not ask what these already answer.
-   - No argument and an open handoff: continue its "Next" item.
-   - No `AGENTS.md`: stop and suggest `/tflow-setup` first.
+## 2. Intake
 
-2. **Intake.** Pin the task to one sentence and a "done when".
-   - From the user's words, a ticket in `<notes>/work/`, or the handoff.
-   - A bug: reproduce it first, then trace the code path that runs. Form the hypothesis from the code and the run; read comments only after, as claims to check. For a regression, find when and why the behavior changed with `/tflow-why`. If the cause is unclear, use `diagnosing-bugs` if installed.
-   - Open design choices: grill in small rounds (`grilling` if installed) until none is left. Then size.
+Identify the requested outcome, exclusions and a checkable “done when”. For a bug reproduce or inspect it, test the cause against the actual path, then fix at the source. If two attempts fail on one premise, test that premise before retrying. Look up history when a past constraint matters. Ask only for decisions that materially affect the result and lack a safe default.
 
-3. **Size.** Pick **fits** or **split** with [sizing.md](sizing.md). Say the pick and the one signal that decided it, in one line. No third bucket. When unsure, pick split.
+## 3. Size
 
-4. **Branch on size.**
-   - **fits:** go to step 5.
-   - **split:** write `<notes>/work/<slug>.md`: a short spec, then tickets in the format from [sizing.md](sizing.md). Every ticket must size as fits for the tier that will build it. Show it, get a yes, write the handoff, then build the tickets in order as step 8 says, one fresh context per ticket. If two or more tickets have no blockers between them, offer `/tflow-swarm` to build them in parallel.
+Inspect enough to choose **fits** or **split** using [sizing.md](sizing.md). Size and risk are separate. A one-line permissions change fits and still needs the tier 3 gate.
 
-5. **Pre-flight.** Before touching code, check:
-   - already done or already in progress (branch, open PR, ticket status);
-   - the environment tier of everything the task will touch (from the table in `AGENTS.md`);
-   - the blast radius: search for every caller and user of the symbols, routes, config keys and tables you will change. Each one outside the task is a place that can break; list them, and let them raise the risk tier;
-   - the change risk tier from [sizing.md](sizing.md).
+## 4. Plan only when split
 
-   If any check stops the task, report it and go to step 8.
+For **fits**, continue to step 5. For **split**, use an existing approved plan or write `<notes>/work/<slug>.md` with the spec and verifiable tickets from sizing. Get approval for a new plan or material scope change. Run every approved ticket starting with the first under steps 5–8. Offer [swarm](../tflow-swarm/SKILL.md) only for independent work that benefits from parallel execution. Wait for approval before spending on workers.
 
-6. **Build and verify.**
-   - Make the smallest change that meets "done when". Follow the house style in `AGENTS.md`.
-   - If the repo has tests, write or extend a test first (`tdd` if installed).
-   - Verify with the Verify section of `AGENTS.md`: its commands, where it says they run (local, remote host or CI). Check the real behavior the task changes, not only that it compiles. Keep the evidence: command and result. If `AGENTS.md` has no way to verify this, say so plainly and suggest `/tflow-verify`; never report done without evidence.
-   - If the change turns out bigger than sized, stop. Re-size it, and split the rest into tickets.
-   - Run the cleanup pass from [cleanup.md](cleanup.md) on your diff.
-   - A task that only cleans comments out of existing code uses the sweep mode in [cleanup.md](cleanup.md) instead.
+## 5. Pre-flight
 
-7. **Gate.** Act on the change risk tier:
-   - **1:** commit, if the project lets the agent commit.
-   - **2:** show a short diff summary and the evidence, then commit.
-   - **3:** run the attack pass from [attack.md](attack.md) first. Then stop before commit, push or merge. Show the diff summary, evidence, attack findings and why it is tier 3. Wait for an explicit yes.
+Check for overlapping work and existing user edits. Inspect consumers of changed interfaces, data, config or assets. Apply the highest [change risk](sizing.md#change-risk-tier) and environment tier. Reassess as scope becomes clear. Respect the project's permissions and approvals **before** the affected action, including shared data resets, production writes, publishing, sending and destructive edits. A later commit gate cannot authorize them. Preserve unrelated work.
 
-8. **Handoff.** Always write `<notes>/handoff/<YYYY-MM-DD>-<slug>.md`:
-   - **Done:** what changed, with evidence;
-   - **Next:** the next ticket or step, as one line `/tflow-work` can pick up;
-   - **Open:** decisions still open, and where work stopped if it is unfinished.
+## 6. Build and verify
 
-   Tick the ticket in `<notes>/work/` if there is one.
+- Apply the relevant project conventions and specialists. For testable behavior, add or extend a regression test first where practical. Use `tdd` when applicable. Make the smallest complete change.
+- For code, review your diff with [cleanup.md](cleanup.md). For a requested comment sweep, use its separate sweep procedure.
+- Verify the final state. Use project checks in their specified environments and exercise the changed behavior. For missing checks use [tflow-verify](../tflow-verify/SKILL.md). Reuse results only while inputs and relevant state match. For performance claims compare repeated equivalent runs, including errors and limitations.
+- If blocked, report the missing evidence, preserve progress in step 8 and leave the ticket open. Never claim completion or proceed to commit with missing proof.
 
-   Then **continue** when the next item is a ticket of a plan the user already said yes to. Don't ask again and don't send the user to a new session; follow the context budget rule in `AGENTS.md`:
-   - **Subagents available** (recommended): this session coordinates. Give each ticket to a fresh subagent with the ticket, the handoff and this skill, steps 5–6 only. When it ends, check its evidence yourself, run step 7 here, update the handoff, and start the next ticket.
-   - **No subagents:** build the next ticket here. Near 200k, refresh the handoff and let the harness compact (or ask for `/compact` in one line), then carry on from the handoff.
-   - **Independent tickets:** may run in parallel through `/tflow-swarm`, after one yes, because workers cost money.
+## 7. Gate
 
-   Stop and ask only at: a risk-3 gate, a decision nobody has made, a failure you can't fix in two tries, or the end of the plan. At the end, or with no plan, offer the next item in one question. Close with "Yang gue putuskan sendiri".
+Only commit when authorized by the user or project. Never assume permission to push, merge or publish.
 
-## Principles
+- **1:** show the result and evidence.
+- **2:** show diff summary and evidence before committing.
+- **3:** run [attack.md](attack.md), verify fixes again, show the reason for this tier, diff, evidence and findings. Stop before commit, push or merge until explicitly approved.
 
-Each applies only when its trigger fits.
+## 8. Continue
 
-- **Fix the root cause.** Debugging: trace the symptom back to the first place things went wrong and fix it there. A guard is a fix only when the state it handles is legitimate.
-- **Attack the premise.** Two fixes that share one assumption have failed: write the assumption down and test it directly before a third fix.
-- **Find the reason first.** About to change, remove or argue with something (code, a rule, a user's statement) whose reason you don't know: run `/tflow-why` before you judge it.
-- **Don't block on reversible work.** Tempted to ask "should I do X?" when X is easy to undo: do it, show it, let the user correct it. Ask only before what is hard to undo.
-- **Prove it works.** Before saying done: evidence from the real artifact, not "it compiles" or "it should".
-- **Explain the number.** Before you report or act on a number you measured (speed, size, error rate): name what limits it, count errors, run it more than once, and check it measured the work you think it did.
+Update the relevant ticket only after verification and gate completion. For a plan, ongoing work, blocker or approaching context limit, refresh `<notes>/handoff/<YYYY-MM-DD>-<slug>.md`. Record **Done** with evidence, **Next** with the plan, approved scope and next unfinished step (or none), and **Open** decisions and pending gates. Keep private notes in the companion and follow its saving policy. Skip extra paperwork for a finished one-off unless requested.
 
-The context budget rule applies at every step: near 200k, refresh the handoff before opening a new topic; at 300k, jump to step 8 even if unfinished.
+Continue approved work without a new yes per ticket. Stay in context while it fits. Before compaction refresh state, then reload the router and resume. For substantial isolated tickets, where permitted, give a fresh agent the ticket, constraints, relevant project rules, specialists, evidence and steps 5–6 only. The coordinator checks the actual diff and proof, handles gates and updates state. Keep tier 3 work in the main session. Use a new session only if necessary.
+
+Stop at a real decision, approval, unresolved blocker or completion. Report meaningful defaults and remaining risks. Avoid asking for more tasks at the end.

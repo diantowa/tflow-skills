@@ -8,6 +8,7 @@ for it, stack, house style, ship paths, and an existing companion repo if any.
 """
 import json, os, re, subprocess, sys
 from collections import Counter
+from itertools import islice
 
 AGENT_NAMES = ["AGENTS.md", "CLAUDE.md", ".claude/", ".agents/", ".cursor/", ".agent.md", "GEMINI.md"]
 DOC_NAMES = ["CONTEXT.md", "docs/adr/"]
@@ -18,12 +19,23 @@ MANIFESTS = {
     "build.gradle.kts": "kotlin", "Gemfile": "ruby", "composer.json": "php",
     "pubspec.yaml": "dart", "Package.swift": "swift", "deno.json": "deno",
 }
-MEDIA = {".mp4", ".mov", ".mkv", ".wav", ".mp3", ".prproj", ".aep", ".fcpxml", ".drp", ".psd", ".blend"}
+ARTIFACTS = {
+    "video": ".mp4 .mov .mkv .webm .m4v .avi .prproj .aep .fcpxml .drp",
+    "audio": ".wav .mp3 .m4a .flac .aac .ogg",
+    "design": ".fig .sketch .psd .ai .indd .blend .xd",
+    "document": ".doc .docx .odt .pdf .rtf .pages .ppt .pptx .odp .xlsx .xls .ods .numbers",
+    "image": ".png .jpg .jpeg .webp .tif .tiff .gif .svg .heic",
+}
+ARTIFACT_BY_EXT = {ext: kind for kind, exts in ARTIFACTS.items() for ext in exts.split()}
+SKIP_DIRS = {"node_modules", "vendor", "__pycache__", "target", "dist", "build", "venv"}
+SAMPLE_LIMIT = 5000
 COMMENT = {
     ".rs": "//", ".ts": "//", ".tsx": "//", ".js": "//", ".jsx": "//", ".svelte": "//",
     ".go": "//", ".java": "//", ".kt": "//", ".swift": "//", ".dart": "//", ".c": "//",
     ".cpp": "//", ".php": "//", ".py": "#", ".rb": "#", ".sh": "#",
 }
+SOURCE = set(COMMENT) | {".mjs", ".cjs", ".vue", ".h", ".cc", ".hpp", ".cs", ".html", ".css",
+                         ".scala", ".lua", ".ex", ".exs", ".sql", ".zig", ".r", ".csproj", ".sln"}
 CONVENTIONAL = re.compile(r"^(feat|fix|chore|docs|refactor|test|perf|build|ci|style|revert)(\(.+\))?!?:")
 AI_TRAILER = re.compile(r"(co-authored-by:.*(claude|anthropic|copilot|cursor|codex|openai|gemini|devin))"
                         r"|generated with|🤖", re.I)
@@ -33,6 +45,59 @@ BROWNFIELD_COMMITS = 20  # fewer commits and one author still counts as greenfie
 def git(root, *args):
     r = subprocess.run(["git", "-C", root, *args], capture_output=True, text=True)
     return r.stdout.strip() if r.returncode == 0 else ""
+
+
+def loose_files(root):
+    for directory, dirs, files in os.walk(root):
+        dirs[:] = [d for d in dirs if not d.startswith(".") and d not in SKIP_DIRS]
+        for name in files:
+            yield os.path.relpath(os.path.join(directory, name), root)
+
+
+def project_files(root, is_git):
+    """Keep untracked evidence name-only. Limit both file count and Git output bytes."""
+    if not is_git:
+        names = list(islice(loose_files(root), SAMPLE_LIMIT + 1))
+        return names[:SAMPLE_LIMIT], [], len(names) > SAMPLE_LIMIT
+
+    paths = subprocess.check_output(["git", "-C", root, "ls-files", "-z"])
+    tracked = os.fsdecode(paths).split("\0")[:-1]
+    cmd = ["git", "-C", root, "ls-files", "--others", "-z", "--exclude-standard", "--exclude=.*/"]
+    cmd.extend("--exclude=" + d + "/" for d in SKIP_DIRS)
+    limit = 1024 * 1024
+    with subprocess.Popen(cmd, stdout=subprocess.PIPE) as process:
+        data = process.stdout.read(limit + 1)
+    names = os.fsdecode(data[:limit]).split("\0", SAMPLE_LIMIT + 1)[:-1]
+    limited = len(names) > SAMPLE_LIMIT or len(data) > limit or process.returncode != 0
+    return tracked, names[:SAMPLE_LIMIT], limited
+
+
+def project_kind(files, hist, limited):
+    stack = set()
+    artifacts = Counter()
+    sources = 0
+    for path in files:
+        if path.startswith((".agents/", ".claude/", ".cursor/")):
+            continue
+        name = os.path.basename(path)
+        ext = os.path.splitext(name)[1].lower()
+        if name in MANIFESTS:
+            stack.add(MANIFESTS[name])
+        elif ext in SOURCE:
+            sources += 1
+        elif ext in ARTIFACT_BY_EXT:
+            artifacts[ARTIFACT_BY_EXT[ext]] += 1
+
+    media = sum(artifacts[k] for k in ("video", "audio", "design"))
+    evidence = {"artifacts": artifacts, "source_files": sources,
+                "mixed": bool(artifacts and (stack or sources)), "sample_limited": limited}
+    if artifacts and not sources and (not stack or media):
+        kind = "non-code"
+    elif hist and (hist["commits"] >= BROWNFIELD_COMMITS or hist["authors"] > 1):
+        kind = "brownfield"
+    else:
+        kind = "greenfield"
+    return kind, evidence, sorted(stack), media
 
 
 def ignore_source(root, name):
@@ -146,13 +211,9 @@ def main():
     is_git = bool(git(root, "rev-parse", "--git-dir"))
     top = git(root, "rev-parse", "--show-toplevel") if is_git else root
     root = top or root
-    files = git(root, "ls-files").splitlines() if is_git else [
-        os.path.relpath(os.path.join(d, f), root)
-        for d, _, fs in os.walk(root) if "/." not in d for f in fs][:5000]
-
-    stack = sorted({lang for f in files for m, lang in MANIFESTS.items() if os.path.basename(f) == m})
-    media = sum(os.path.splitext(f)[1].lower() in MEDIA for f in files)
+    files, extra, limited = project_files(root, is_git)
     hist = history(root) if is_git else None
+    kind, evidence, stack, media = project_kind(files + extra, hist, limited)
     remote = git(root, "remote", "get-url", "origin") if is_git else ""
 
     agent_files = {}
@@ -175,15 +236,10 @@ def main():
         mode, why = "unknown", "no signal; ask once"
 
     comp = companion(root, remote) if is_git else None
-    if not stack and media:
-        kind = "non-code"
-    elif hist and (hist["commits"] >= BROWNFIELD_COMMITS or hist["authors"] > 1):
-        kind = "brownfield"
-    else:
-        kind = "greenfield"
 
     json.dump({
         "root": root, "git": is_git, "remote": remote, "kind": kind,
+        "kind_evidence": evidence,
         "mode": mode, "mode_evidence": why, "stack": stack, "media_files": media,
         "history": hist, "agent_files": agent_files,
         "comment_density": comment_density(root, files), "ship": ship_paths(root),

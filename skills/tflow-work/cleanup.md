@@ -4,10 +4,7 @@ Adapted from pstack's `/deslop` and `/no-comments`. Runs on **your diff only**, 
 
 ## Who runs it
 
-A reviewer that did not write the change. The author agent defends its own comments.
-
-- A subagent is available: give it the diff and this file, and ask for a report only.
-- No subagent: re-read the diff as a stranger, comments hidden in your head first: does the code alone say what happens?
+For a focused change, re-read the diff with comments hidden. Does the code alone say what happens? For broad or risky changes, reuse an independent reviewer when available. Give them the diff and this file for a report only.
 
 ## AI slop in code
 
@@ -24,9 +21,9 @@ Remove what the task did not need:
 1. Legal or license headers.
 2. Behavior forced by something we cannot change: a vendor, platform, protocol or dependency. Link the issue or doc if there is one.
 3. Doc comments that define a public API contract.
-4. Tool directives the tooling needs, such as formatter or type-checker pragmas, when the rule they silence is style-only.
+4. Tool directives, including build tags, encoding declarations, shebangs, formatter controls and type-checker pragmas.
 
-Not sure a comment fits the list: delete it.
+If the effect of removing a comment is unclear, keep it and flag the uncertainty.
 
 ## Everything else
 
@@ -47,10 +44,8 @@ For when the user asks to clean comments out of code this task did not write ("b
 
 - **Comments only.** No code change rides along, not even a rename the table above asks for. Slop in the code itself is a normal refactor task. Behavior-changing fixes go in the report as follow-up tickets.
 - **Same rules.** Keep the four kinds above. Delete narration and commented-out code. Workarounds, surprises and constraints are **reported, not deleted**: they point at something real in code the team owns.
-- **Size per module.** Each module or folder is one ticket, sized as **cheap** in [sizing.md](sizing.md). Tickets don't touch each other's files, so two or more can go to `/tflow-swarm`.
-- **Proof, both needed:**
-  1. `python3 <this skill folder>/scripts/comment_only.py <base>`, run from the project root, exits 0: every changed line is a comment, a blank, or a trailing comment cut off unchanged code. It prints anything else; docstrings and unknown file types land there for a person to judge.
-  2. The Verify commands in `AGENTS.md` still pass (build, tests).
-- **Risk tier 1**, since behavior cannot change once proof 1 passes. A file the team marks as owned by others (CODEOWNERS, vendored code) is skipped and reported.
+- **Scope.** Apply [sizing.md](sizing.md) and the normal risk gates. Split large sweeps by independent module. Skip and report vendored files and files owned by other teams. Keep directives and suppressions untouched.
+- **Check the actual diff.** Use an isolated change with a known Git base. Run `python3 <this skill folder>/scripts/comment_only.py <base>` from the project root. It compares tracked files in the working tree against that base. Check status separately for new files and make sure the staged changes match what you reviewed before committing.
+- **Review and verify.** Exit 0 means the changes look like ordinary comments. Inspect the diff for directives, data embedded in strings, and language-specific behavior the scanner might miss. On a nonzero exit, inspect the flagged files and leave ambiguous edits out. Use a language-aware check for unsupported formats. Run the project's Verify commands against the final change. A passing scan alone never lowers risk.
 
 Report per module: comments deleted, comments kept and why, and the reported list (workarounds, surprises, constraints) as candidate tickets.

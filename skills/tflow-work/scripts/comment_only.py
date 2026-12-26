@@ -1,100 +1,160 @@
 #!/usr/bin/env python3
-"""Check that a diff only adds or removes comments.
+"""Screen tracked changes from BASE (default HEAD) to the working tree.
 
-Usage: comment_only.py [BASE]   (default BASE: HEAD; compares the working tree to BASE)
-
-Prints every changed line that is not a comment, blank, or a trailing comment
-cut off a line whose code stayed the same. Exit 0: comment-only. Exit 1: look
-at the printed lines. Docstrings and unknown file types always count as not
-comment-only; a person decides those.
+Exit 0 means the changes look like ordinary comments. Review and test separately.
+Exit 1 means manual review is required. Run from the project root.
 """
+import io
 import os
+from pathlib import Path
+import re
 import subprocess
 import sys
+import tokenize
 
-HASH = ("#",)
-SLASH = ("//", "/*", "*", "*/")
-DASH = ("--",)
-SEMI = (";",)
-ANGLE = ("<!--", "-->")
-MARKERS = {
-    **{e: HASH for e in "py sh bash zsh fish rb yml yaml toml pl r nix mk ex exs conf cfg tf gd".split()},
-    **{e: SLASH for e in "js mjs cjs ts jsx tsx c h cc cpp hpp cs java kt kts swift go rs scala dart zig proto".split()},
-    **{e: ("/*", "*", "*/") for e in "css scss less".split()},
-    **{e: DASH for e in "sql lua hs elm".split()},
-    **{e: SEMI for e in "lisp clj cljs el asm".split()},
-    **{e: ANGLE for e in "html htm xml svg md".split()},
-    "ini": HASH + SEMI,
-    "php": HASH + SLASH,
-    "vue": SLASH + ANGLE,
-    "svelte": SLASH + ANGLE,
-    "tex": ("%",),
-    "erl": ("%",),
-}
-NAMES = {"Makefile": HASH, "Dockerfile": HASH, "Justfile": HASH, ".gitignore": HASH}
+SLASH = set("js mjs cjs ts c h cc cpp hpp cs java kt kts swift go rs scala dart zig proto".split())
+HASH = set("sh bash zsh fish rb yml yaml toml pl r nix ex exs conf cfg tf gd".split())
+PROTECTED = re.compile(
+    r"^(?:#!|//!|///|/\*[*!+]|//go:|//\s*\+build)|"
+    r"@|\b(?:coding[:=]|type:|noqa|nosec|fmt:|eslint|prettier|pragma|pylint|"
+    r"ruff|mypy|istanbul|sourceMappingURL|license|copyright|SPDX|DO NOT EDIT)", re.I
+)
 
 
-def markers(path):
-    base = os.path.basename(path)
-    return NAMES.get(base) or MARKERS.get(base.rsplit(".", 1)[-1].lower() if "." in base else "")
+def python_code(text):
+    lines = text.split("\n")
+    for token in tokenize.generate_tokens(io.StringIO(text).readline):
+        if token.type == tokenize.ERRORTOKEN:
+            raise ValueError("ambiguous Python syntax")
+        if token.type == tokenize.COMMENT and not PROTECTED.search(token.string):
+            row, col = token.start
+            lines[row - 1] = lines[row - 1][:col].rstrip(" \t") or None
+    return [line for line in lines if line is not None]
 
 
-def is_comment(line, marks):
-    s = line.strip()
-    return not s or s.startswith(marks)
+def comment_start(line, marker, ext):
+    pos = 0
+    while pos < len(line):
+        ch = line[pos]
+        if ch in {"'", '"', "`"}:
+            pos += 1
+            while pos < len(line) and line[pos] != ch:
+                pos += 2 if line[pos] == "\\" else 1
+            if pos >= len(line):
+                raise ValueError("multiline or ambiguous quote")
+        elif marker and line.startswith(marker, pos):
+            if marker == "--" and line[pos + 2:pos + 3].strip():
+                raise ValueError("ambiguous SQL --")
+            return pos
+        elif marker != "#" and line.startswith("/*", pos):
+            return pos
+        elif ch == "/" and ext in {"js", "mjs", "cjs", "ts"}:
+            if "//" in line[pos:] or "/*" in line[pos:]:
+                raise ValueError("possible regex containing a comment marker")
+        pos += 1
+    return pos
 
 
-def trailing_cut(removed, added, marks):
-    """removed == added + a trailing comment (or the reverse)."""
-    for long, short in ((removed, added), (added, removed)):
-        short = short.rstrip()
-        if short and long.startswith(short) and long[len(short):].strip().startswith(marks):
-            return True
-    return False
+def simple_code(text, ext):
+    """Strip only standalone or trailing comments in simple lexical contexts."""
+    if ext in SLASH:
+        marker = "//"
+    elif ext in HASH:
+        marker = "#"
+    elif ext == "sql":
+        marker = "--"
+    elif ext == "css":
+        marker = None
+    else:
+        raise ValueError("unsupported format")
+
+    if (
+        '\\\n' in text or '"""' in text or "'''" in text
+        or ext in HASH and re.search(r"<<|[|>][-+0-9]*[ \t]*(?:#.*)?$", text, re.M)
+        or ext == "go" and ('"C"' in text or '`C`' in text)
+        or ext == "sql" and re.search(r"\$\w*\$", text)
+        or ext == "java" and r"\u" in text
+        or ext in {"cc", "cpp", "hpp", "h"} and 'R"' in text
+    ):
+        raise ValueError("possible multiline literal, continuation or cgo preamble")
+
+    output = []
+    block = None
+    for line in text.split("\n"):
+        if block is not None:
+            block.append(line)
+            if "/*" in line:
+                raise ValueError("nested comment")
+            if "*/" in line:
+                if line.partition("*/")[2].strip():
+                    raise ValueError("code after block")
+                if PROTECTED.search("\n".join(block).lstrip()):
+                    output.extend(block)
+                block = None
+            continue
+
+        pos = comment_start(line, marker, ext)
+        if line.startswith("/*", pos):
+            inside, end, tail = line[pos + 2:].partition("*/")
+            if "/*" in inside or tail.strip():
+                raise ValueError("nested or inline block")
+            if not end:
+                if line[:pos].strip():
+                    raise ValueError("multiline block after code")
+                block = [line]
+                continue
+        if pos == len(line) or PROTECTED.search(line[pos:]):
+            output.append(line)
+        elif pos and not line[pos - 1].isspace():
+            raise ValueError("ambiguous comment boundary")
+        elif line[:pos].strip():
+            output.append(line[:pos].rstrip(" \t"))
+    if block is not None:
+        raise ValueError("unclosed block")
+    return output
+
+
+def code(data, ext):
+    if b"\0" in data:
+        raise ValueError("binary data")
+    text = data.decode("utf-8").replace("\r\n", "\n")
+    if any(ch in text for ch in ("\r", "\u2028", "\u2029")):
+        raise ValueError("ambiguous line separator")
+    lines = python_code(text) if ext == "py" else simple_code(text, ext)
+    return lines or [""]
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args])
 
 
 def check(base):
-    diff = subprocess.run(["git", "diff", "-U0", "--no-color", base], capture_output=True, text=True, check=True).stdout
-    bad, path, marks, minus, plus = [], None, None, [], []
-
-    def flush():
-        if marks is None:
-            bad.extend(f"{path}: unknown file type: {l}" for l in minus + plus)
-        else:
-            code_minus = [l for l in minus if not is_comment(l, marks)]
-            code_plus = [l for l in plus if not is_comment(l, marks)]
-            if len(code_minus) == len(code_plus) and all(trailing_cut(m, p, marks) for m, p in zip(code_minus, code_plus)):
-                pass
-            else:
-                bad.extend(f"{path}: -{l}" for l in code_minus)
-                bad.extend(f"{path}: +{l}" for l in code_plus)
-        minus.clear()
-        plus.clear()
-
-    header = False
-    for line in diff.splitlines():
-        if line.startswith("diff --git") or line.startswith("@@"):
-            if minus or plus:
-                flush()
-            header = line.startswith("diff --git")
+    if git("rev-parse", "--show-prefix").strip():
+        raise ValueError("run from the project root")
+    records = git("diff", "--raw", "--no-abbrev", "-z", "--no-renames", "--no-ext-diff",
+                  "--ignore-submodules=none", "--end-of-options", base, "--").split(b"\0")
+    bad = []
+    for header, name in zip(records[::2], records[1::2]):
+        old, new, blob, _, status = header[1:].split()
+        path = Path(os.fsdecode(name))
+        if status != b"M" or old != new or old not in (b"100644", b"100755"):
+            bad.append(f"{path}: file or mode change")
             continue
-        if header:
-            if line.startswith(("+++ ", "--- ")) and line[4:] != "/dev/null":
-                path = line[6:]
-                marks = markers(path)
-            continue
-        if line.startswith("-"):
-            minus.append(line[1:])
-        elif line.startswith("+"):
-            plus.append(line[1:])
-    if minus or plus:
-        flush()
+        try:
+            ext = path.suffix[1:].lower()
+            if code(git("cat-file", "blob", blob), ext) != code(path.read_bytes(), ext):
+                bad.append(f"{path}: code, layout or protected comment changed")
+        except (ValueError, tokenize.TokenError, SyntaxError, OSError) as e:
+            bad.append(f"{path}: {e}")
     return bad
 
 
 if __name__ == "__main__":
-    bad = check(sys.argv[1] if len(sys.argv) > 1 else "HEAD")
-    for b in bad:
-        print(b)
-    print("comment-only" if not bad else f"{len(bad)} line(s) are not comments")
+    try:
+        bad = check(sys.argv[1] if len(sys.argv) > 1 else "HEAD")
+    except (ValueError, subprocess.CalledProcessError) as error:
+        sys.exit(f"cannot check diff: {error}")
+    for reason in bad:
+        print(reason)
+    print("comment-only" if not bad else f"{len(bad)} file(s) need review")
     sys.exit(1 if bad else 0)

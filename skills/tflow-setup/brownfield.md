@@ -3,8 +3,8 @@
 An existing codebase, often with a team and a style that came before any agent. Learn it before changing it. All three parts are read-only.
 
 1. **Map.**
-   - Use mattpocock `domain-modeling` and `codebase-design` if they're installed. Otherwise do the same by hand: modules, entry points, data flow, the domain words the code uses, and the risky spots (no tests, high churn: `git log --format= --name-only | sort | uniq -c | sort -rn | head`).
-   - Write `CONTEXT.md`, plus one or two mermaid diagrams in `docs/`.
+   - Use already available `domain-modeling` and `codebase-design` where useful. Otherwise inspect modules, entry points, data flow, domain words and risky areas directly. Defer any installation to setup step 6, after private-mode exclusions.
+   - Draft the map in memory. Save it in `CONTEXT.md` only during step 7 in the correct notes location. Include a diagram only if it clarifies the flow.
    - Done when a new agent could find where a given feature lives from `CONTEXT.md` alone.
 
 2. **House style.**

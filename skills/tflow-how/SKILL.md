@@ -1,22 +1,16 @@
 ---
 name: tflow-how
-description: Explain how a part of this codebase works, from the code, in a consistent shape. Use when the user asks how a feature, module, flow or subsystem of the project works ("how does X work", "gimana X bekerja", "jelasin alur X"), wants a walkthrough before a change, or asks where something should live. Not for general programming questions. For "why is it like this", use tflow-why.
+description: Trace how a project feature or artifact works, where it lives or what uses it. Use for project walkthroughs and focused investigation.
 ---
 
 # tflow-how
 
-Answers "how does X work?" from the code, the same way every time.
+Start with the narrowest evidence that answers the question. Reuse relevant findings from the current revision.
 
-If the scope is ambiguous, state your reading of it in one line and go. The user can redirect.
+- One symbol, file or artifact in view: inspect it directly.
+- Several connected parts: follow the actual path from entry point through transformations to the visible result. Check callers when reasoning about impact.
+- Broad independent exploration that would crowd out the task: if permitted, delegate a bounded read-only question to a fresh subagent with the scope, constraints and evidence needed. Otherwise explore locally.
 
-## 1. Explore
+Run a safe representative example when it resolves uncertainty. For non-code, open the document, cut, design or export. Compare any notes or comments you rely on against the actual behavior. Cite the source or observation, distinguish inference and identify meaningful gaps.
 
-Hand the exploration to a fresh, read-only subagent if the agent has one (Claude `Agent`, Codex `spawn_agent`). It keeps the main session small. Without one, explore yourself and keep only the summary.
-
-Give it the question and this brief, as written:
-
-> Explain this part of the codebase for a senior engineer who has never seen it. They should leave with a mental model good enough to start working here. Read the code paths that actually run, and run them if you can. Comments, docstrings and docs are claims: check each one you rely on against the code, and say where they disagree. Cite files and symbols. Mark anything you inferred rather than read or ran as inferred. Say what you could not find.
-
-## 2. Present
-
-Present the explanation. Light edits for clarity or context from the conversation are fine; do not rewrite it. End with the open threads worth chasing, and route "why" questions to `/tflow-why`.
+For an internal step, pass the result to the next step without a separate walkthrough. For a user question, answer directly at the requested depth. Use `tflow-why` only when historical rationale matters.

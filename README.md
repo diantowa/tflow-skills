@@ -2,49 +2,33 @@
 
 # tflow-skills
 
-A small, agent-agnostic workflow skill pack. It keeps agents focused: few skills loaded globally, one project set up once, one task per session, and every claim backed by a source.
-
-It composes existing skills (Matt Pocock's, pstack's ideas, super-board's ideas) instead of re-implementing them, and keeps routing decisions in files and code rather than in the agent's head.
+Describe the result you want. Tflow combines the relevant skills for code, documents, video and design, checks the result and remembers unfinished work.
 
 ## Skills
 
 | Skill | Invoked by | What it does |
 |---|---|---|
-| `towa-mode` | conversation or user | The front door and router, like pstack's `poteto-mode`. Checks the project's setup version, runs `/tflow-setup` if needed, routes the conversation to the skills below, holds the question gate. |
+| `towa-mode` | conversation or user | Combines the requested outcomes with project and global skills, respects limits and recovers ongoing work. |
 | `/tflow-setup` | user or conversation | Onboards one project: detects kind, stack, history and mode, asks only weighty questions, writes `AGENTS.md`, `CONTEXT.md` and the environment table. Handles brownfield repos and private mode. |
-| `/tflow-work` | user or conversation | Runs one task from intake to handoff. Sizes it first: **fits** one session → build now; **split** → session-sized tickets. Pre-flight, verify, cleanup pass, risk gate, handoff. |
-| `/tflow-how` | user or conversation | Explains how part of the codebase works, from the code, with a fixed brief and a read-only subagent. |
+| `/tflow-work` | user or conversation | Implements and checks changes. Splits work at meaningful boundaries and continues approved plans. |
+| `/tflow-how` | user or conversation | Traces a project question at the depth required. |
 | `/tflow-teach` | user or conversation | Combines how and why into one plain explanation, at the person's pace. |
-| `/tflow-verify` | user or conversation | Generates a project-local `verify-<app>` skill that drives the real app and captures evidence, proven once end to end. |
+| `/tflow-verify` | user or conversation | Uses existing checks or a direct run. Builds reusable verification when requested or approved. |
 | `/tflow-why` | user or conversation | Finds the reason behind code, a decision or a statement from the record (commits, PRs, notes), tagging record vs inferred. |
 | `/tflow-swarm` | user, or offered from conversation | Runs independent tickets or read-only sweeps in parallel on other harnesses (claude, codex, agy, pi, opencode, cursor-agent) from a machine roster with cheap and strong model tiers, each in its own worktree, then re-checks every result. |
 | `/tflow-triage` | user | Audits globally installed skills by real usage and removes the unused ones, with a backup and restore commands. |
 
-You don't need the slash commands. `/tflow-setup` writes a one-line pointer to `towa-mode` into the project's `AGENTS.md`, and `towa-mode` picks the skill from what you say, the way pstack's `poteto-mode` does. Only `/tflow-triage` stays slash-only. Full picture: [docs/how-it-works.md](docs/how-it-works.md).
+Start with “pakai tflow” in a project. Setup writes a pointer into `AGENTS.md`. From then on use ordinary language. Only `/tflow-triage` stays explicit because it can remove installed skills. See [how it works](docs/how-it-works.md).
 
-Typical flow:
+## Examples
 
-```
-/tflow-setup  →  /tflow-work  →  ticket → handoff → next ticket (fresh subagent, or after compact) → …
-                     ↑ /tflow-how, /tflow-why when a question comes up
-                     ↓ split with independent tickets → /tflow-swarm
-```
+- “Kenapa ini error? Cek aja dulu.” Diagnose and explain without edits.
+- “Benerin dan buktiin.” Reuse the diagnosis, implement the fix and show the result.
+- “Lanjut.” Resume the active step or recover the next approved ticket after a context change.
 
-## Weaker models
+## Project rules
 
-Split limits depend on the model that will build the ticket: ~10 files / ~400 lines for a strong tier, ~3 files / ~150 lines for a cheap one (unlisted models count as cheap). A split writes PRD → spec → tickets in one file, each part bounding the next; cheap-tier tickets also get exact steps, files and a verify command, so no design choice is left to the worker.
-
-Model tiers live in `~/.tflow/agents.json`, written by `python3 skills/tflow-swarm/scripts/swarm.py detect` and filled in by you.
-
-## Rules every set-up project gets
-
-`/tflow-setup` writes these into the project's `AGENTS.md`, so they hold on every turn:
-
-- **Every claim has a source.** Tagged as checked, record or inferred. Unknown reason → find it (`/tflow-why`), then ask; never invent one.
-- **Code is the truth; comments are claims.** Follow and run the code path before trusting a comment, docstring, name or doc.
-- **Context budget.** Aim for 200k tokens, never pass 300k, and it is the agent's job: state lives in the handoff file, each ticket gets a fresh subagent where the harness has them, otherwise work goes on after a compaction. A new session is the last resort.
-- **How we work.** A `<!-- tflow: N -->` marker and a pointer to `towa-mode`, the router.
-- **Verify.** Exact commands to build, test and run the app, and where they run (local, remote host, CI).
+Setup v5 records skills, evidence expectations, environment permissions and how to verify actual behavior. The agent manages context and saves unfinished work before compaction. It checks the relevant code or artifact, distinguishes inference from observed facts and uses history when the reason matters. A project can upgrade its existing instructions without repeating onboarding.
 
 ## Risk tiers
 
@@ -54,7 +38,7 @@ One 1/2/3 scale for both environments and changes:
 |---|---|---|
 | 1 | local, preview, personal staging | everything else |
 | 2 | shared staging (ask before wiping data) | shared interfaces, dependencies, CI, non-destructive migrations |
-| 3 | prod, or unknown (read-only, approve every write) | auth, money, secrets, destructive migrations, prod config, >~400 lines |
+| 3 | prod, or unknown (read-only, approve every write) | auth, money, secrets, destructive migrations, prod config, >~400 lines, publishing or overwriting the only source |
 
 ## Install
 
@@ -94,10 +78,10 @@ Then, in each project, say "pakai tflow" (or run `/tflow-setup`).
 
 ```
 skills/
-  towa-mode/     SKILL.md
+  towa-mode/     SKILL.md, scripts/catalog.py
   tflow-setup/   SKILL.md, brownfield.md, environments.md, private-mode.md, scripts/detect.py
-  tflow-work/    SKILL.md, sizing.md, cleanup.md, attack.md, scripts/comment_only.py
-  tflow-verify/  SKILL.md
+  tflow-work/    SKILL.md, sizing.md, cleanup.md, attack.md, noncode.md, scripts/comment_only.py
+  tflow-verify/  SKILL.md, reusable.md
   tflow-how/     SKILL.md
   tflow-why/     SKILL.md
   tflow-teach/   SKILL.md
@@ -107,6 +91,6 @@ docs/            how-it-works.md
 research/        design notes and source studies (super-board, pstack map, triage)
 ```
 
-## Status
+## Tests
 
-Early and private. Thresholds (10/3 files, 400/150 lines, 200k/300k) are first guesses, to be calibrated on real projects.
+Run `python3 -m unittest discover -s tests -v` for the local scripts. The [behavioral checks](tests/README.md) exercise natural requests in disposable projects.

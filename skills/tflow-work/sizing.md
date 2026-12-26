@@ -2,26 +2,11 @@
 
 ## Fits or split
 
-Pick **split** if any of these is true. Otherwise pick **fits**.
+First do a focused lookup if the path is unclear. Prefer **fits** when a single outcome can be implemented, reviewed and proven together in the available context. A consistent rename across four files or a small UI and API change with one end-to-end check can fit.
 
-| Signal | Why it breaks one context |
-|---|---|
-| More than one concern (for example a schema change, an API and a UI) | Each concern pulls its own files into context |
-| Changes more than the file or line limit for the model's tier (below) | Reading and verifying that much fills the budget |
-| An open design choice remains after intake | Deciding mid-build wastes context on dead paths |
-| The path is unknown: you cannot name the files to change yet | Exploring needs a context of its own |
-| Needs a migration plus the code that uses it | Two deploy steps, two risk gates |
+**Split** when there are independent deliverables or decisions, separate release or rollback boundaries, checks that must pass before dependent work, or too much context to review reliably. Separate a staged migration from its rollout, or editing a video from publishing it. A high risk rating alone calls for the appropriate gate.
 
-### Limits by model tier
-
-| Tier | Files | Changed lines |
-|---|---|---|
-| strong | ~10 | ~400 |
-| cheap | ~3 | ~150 |
-
-The tier is the one in `~/.tflow/agents.json` for the model that will build the ticket. A model not listed there counts as cheap.
-
-Exploring an unknown path is its own ticket: "Find where X lives and write the plan", which ends in a handoff. Run it like `/tflow-how`: a read-only subagent explores, and only its summary enters the session.
+Estimate by the actual builder and task. File and line counts are prompts to reassess cost. They never force tickets by themselves. Use a known model tier from `~/.tflow/agents.json` to tailor delegated instructions. For an unlisted model use observed capabilities, current context and explicit acceptance checks. Keep unresolved design decisions with the coordinator.
 
 ## Work file
 
@@ -44,7 +29,7 @@ A split writes one file, `<notes>/work/<slug>.md`, in three parts. Each part con
 <tickets, in the format below>
 ```
 
-For a strong tier, the PRD can be three lines. For a cheap tier, write it in full: a weaker model holds on to written goals and non-goals better than to a conversation.
+Keep each section proportional to the work. Link existing decisions instead of repeating them.
 
 ## Ticket format
 
@@ -75,8 +60,8 @@ Same 1/2/3 scale as environments. The highest matching row wins.
 
 | Tier | Change touches |
 |---|---|
-| 3 | auth or permissions, money or billing, secrets, destructive schema migration, prod config, deleting data, more than ~400 changed lines |
+| 3 | auth or permissions, money or billing, secrets, destructive schema migration, prod config, deleting data, more than ~400 changed lines, publishing or sending a deliverable, overwriting the only copy of source media |
 | 2 | public or shared interfaces, dependencies or lockfiles, CI, non-destructive migration |
 | 1 | everything else |
 
-An environment of tier 3 (prod) makes the change tier 3, whatever the code.
+Take the maximum across change and environment. Treat unknown deployment targets as tier 3. Never lower the original risk by splitting the change into smaller tickets.

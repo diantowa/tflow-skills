@@ -43,4 +43,4 @@ The companion exists (another machine, a fresh clone, a new worktree). Add the c
 
 ## Saving
 
-At the end of a session, or at `handoff`, commit the companion with a plain message. Push only when the user asks.
+When authorized, commit changed project notes in the companion at handoff or session end. Skip read-only requests. Push only when the user asks.
